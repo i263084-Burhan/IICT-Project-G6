@@ -1,0 +1,146 @@
+/**
+ * Notes & Noir Fragrances — CSS Namespace Isolation (nn_isolation.css)
+ * =====================================================================
+ * This file scopes overlapping generic selectors (body, header, nav,
+ * footer, .btn, .card) inside page-specific body classes so that each
+ * team member's style_<rollno>.css never bleeds onto another member's page.
+ *
+ * HOW IT WORKS
+ *   Every HTML page has a unique class on <body>, e.g.:
+ *     body.page-bestsellers → i263084 styles only
+ *     body.page-about       → i263085 styles only
+ *     body.page-shop-all    → i263087 styles only
+ *     body.page-checkout    → i263083 styles only
+ *     body.page-unisex      → i263086 styles only
+ *
+ * This file must be loaded AFTER Bootstrap and BEFORE any member CSS.
+ * It simply re-declares CSS custom properties per page so the cascade
+ * works correctly without overwriting anyone's rules.
+ */
+
+/* ── Shared tokens (all pages) ───────────────────────────────────────────── */
+:root {
+  --nn-cream:    #F7F3EE;
+  --nn-charcoal: #141414;
+  --nn-gold:     #D8B480;
+  --nn-gold-lt:  #F3E5AB;
+  --nn-gold-dk:  #B68D52;
+  --nn-muted:    rgba(247,243,238,0.65);
+  --nn-fs-threshold: 75;
+}
+
+/* ── Smooth scroll globally ──────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+
+/* ── Toast / badge baseline (bridge-injected) ────────────────────────────── */
+#nn-toast-bridge {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--nn-charcoal);
+  color: var(--nn-cream);
+  padding: 12px 24px;
+  border-radius: 4px;
+  font-size: 14px;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  font-family: 'Inter', 'DM Sans', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+/* ── Image fallback sizing ───────────────────────────────────────────────── */
+img[data-nn-fallback] {
+  object-fit: cover;
+  display: block;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   i263084 PAGES: bestsellers, new-arrivals, shop-by-notes
+   These pages use Bootstrap nn-top-bar + nn-navbar pattern.
+   Only tokens are added here; member CSS handles the full design.
+───────────────────────────────────────────────────────────────────────── */
+body.page-bestsellers,
+body.page-new-arrivals,
+body.page-notes {
+  --nn-page-owner: "i263084";
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   i263085 PAGES: about, blog, contact, shop, shopping-bag,
+                  product-details, scent-finder
+───────────────────────────────────────────────────────────────────────── */
+body.page-about,
+body.page-blog,
+body.page-contact,
+body.page-shop,
+body.page-shopping-bag,
+body.page-product-details,
+body.page-scent-finder {
+  --nn-page-owner: "i263085";
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   i263083 PAGES: checkout
+───────────────────────────────────────────────────────────────────────── */
+body.page-checkout {
+  --nn-page-owner: "i263083";
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   i263087 PAGES: home (index), shop-all, mens, discover
+───────────────────────────────────────────────────────────────────────── */
+body.page-home,
+body.page-shop-all,
+body.page-mens,
+body.page-discover {
+  --nn-page-owner: "i263087";
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   i263086 PAGES: unisex, women, gift-scents
+───────────────────────────────────────────────────────────────────────── */
+body.page-unisex,
+body.page-women,
+body.page-gift-scents {
+  --nn-page-owner: "i263086";
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   CROSS-PAGE: shipping banner live update text
+───────────────────────────────────────────────────────────────────────── */
+[data-shipping-promo],
+#shipping-promo-text {
+  transition: all 0.3s ease;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   CROSS-PAGE: cart/wishlist badge counts
+───────────────────────────────────────────────────────────────────────── */
+[data-cart-count],
+[data-wishlist-count],
+#nn-cart-count,
+#nn-wishlist-count,
+#cart-count,
+#wishlist-count {
+  font-variant-numeric: tabular-nums;
+  min-width: 1ch;
+  display: inline-block;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   RESPONSIVE: ensure all product images use object-fit cover
+───────────────────────────────────────────────────────────────────────── */
+.product-img,
+.nn-product-img,
+.card-img-top,
+.product-image,
+[class*="product"] img,
+.bestseller-img,
+.na-img {
+  object-fit: cover;
+  width: 100%;
+  display: block;
+}

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -16,8 +16,9 @@
 
   <!-- Custom Stylesheet (Roll Number: i263085) -->
   <link rel="stylesheet" href="../css/style_i263085.css">
+  <link rel="stylesheet" href="../css/nn_isolation.css" />
 </head>
-<body>
+<body class="page-scent-finder">
   <a href="#main-content" class="nn-skip-link">Skip to main content</a>
 
   <!-- Top Announcement & Utility Bar -->
@@ -90,14 +91,14 @@
               <a class="nav-link" href="../index.html">Home</a>
             </li>
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="shop.html" id="nnShopDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <a class="nav-link dropdown-toggle" href="shop-all.html" id="nnShopDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                 Shop
               </a>
               <ul class="dropdown-menu" aria-labelledby="nnShopDropdown">
-                <li><a class="dropdown-item" href="shop.html">All Fragrances</a></li>
-                <li><a class="dropdown-item" href="shop.html?category=Woody%20%26%20Oud">Woody &amp; Oud</a></li>
-                <li><a class="dropdown-item" href="shop.html?category=Floral%20%26%20Musk">Floral &amp; Musk</a></li>
-                <li><a class="dropdown-item" href="shop.html?category=Amber%20%26%20Spice">Amber &amp; Spice</a></li>
+                <li><a class="dropdown-item" href="shop-all.html">All Fragrances</a></li>
+                <li><a class="dropdown-item" href="shop-all.html?category=Woody%20%26%20Oud">Woody &amp; Oud</a></li>
+                <li><a class="dropdown-item" href="shop-all.html?category=Floral%20%26%20Musk">Floral &amp; Musk</a></li>
+                <li><a class="dropdown-item" href="shop-all.html?category=Amber%20%26%20Spice">Amber &amp; Spice</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="product-details.html">Product Details</a></li>
                 <li><a class="dropdown-item" href="shopping-bag.html">Shopping Bag</a></li>
@@ -208,10 +209,10 @@
 
         <!-- Bottom Navigation Bar -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 border-top" style="border-color: var(--nn-taupe) !important;">
-          <a href="shop.html" class="nn-sf-back-btn">
+          <a href="shop-all.html" class="nn-sf-back-btn">
             &larr; Back to Shop
           </a>
-          <a href="shop.html" class="nn-sf-next-btn" id="nn-sf-explore-btn">
+          <a href="shop-all.html" class="nn-sf-next-btn" id="nn-sf-explore-btn">
             <span>Explore Collection &rarr;</span>
           </a>
         </div>
@@ -236,7 +237,7 @@
           <h3 class="nn-footer-heading">Quick Links</h3>
           <ul class="nn-footer-links">
             <li><a href="../index.html">Home</a></li>
-            <li><a href="shop.html">Shop</a></li>
+            <li><a href="shop-all.html">Shop</a></li>
             <li><a href="product-details.html">Product Details</a></li>
             <li><a href="scent-finder.html">Scent Finder</a></li>
             <li><a href="shopping-bag.html">Shopping Bag</a></li>
@@ -301,7 +302,7 @@
 
   <!-- Data, Shared State, and Scent Finder Controller (Roll Number: i263085) -->
   <script src="../js/data_i263085.js"></script>
-  <script src="../js/shared_i263085.js"></script>
+  <script src="../js/nn_shared_bridge.js"></script></script>
   <script src="../js/scent-finder_i263085.js"></script>
 </body>
 </html>
