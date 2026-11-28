@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Notes & Noir — Unisex Perfumes Webpage Functionality (i263086)
    Handles: Add to Cart & cart count, Perfume search, Email validation
    ========================================================================== */
@@ -94,6 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateCartUI();
     showToast(`${name} added to your scent bag.`);
+      if (window.NN && typeof window.NN.addToCart === 'function') { window.NN.addToCart({ id: name.toLowerCase().replace(/[^a-z0-9]/g, '-'), name: name, price: Number(price), scentFamily: type }); }
 
     if (buttonEl) {
       buttonEl.textContent = "Added \u2713";

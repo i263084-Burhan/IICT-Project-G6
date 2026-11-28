@@ -1,18 +1,17 @@
 /**
- * Notes & Noir Fragrances — Unified Shared Bridge (nn_shared_bridge.js)
+ * Notes & Noir Fragrances — Master Unified Bridge (nn_shared_bridge.js)
  * =========================================================================
- * This bridge synchronises localStorage across ALL team members' script files
- * so cart, wishlist, and shipping badge stay consistent site-wide.
+ * Connects and synchronizes all JavaScript files across the entire website
+ * so that all buttons, carts, drawers, wishlists, and search functions
+ * operate as one unified, seamless system.
  *
- * localStorage key strategy (canonical):
- *   notesNoir_cart      → used by i263084 (shared_i263084.js / NNShared)
- *   nn_cart_i263085     → used by i263085 (shared_i263085.js)
- *   We mirror writes so both keys always stay identical.
- *
- * Global namespace:
- *   window.NN           → unified API (addToCart, toggleWishlist, updateBadges…)
- *
- * Loaded BEFORE any member script. Member scripts may call window.NN freely.
+ * Connected JS files:
+ *   - main_i263087.js (index, home, shop-all, mens, discover)
+ *   - shared_i263085.js, data_i263085.js, shop_i263085.js, shopping-bag_i263085.js,
+ *     product-details_i263085.js, scent-finder_i263085.js, blog_i263085.js, contact_i263085.js
+ *   - shared_i263084.js, bestsellers_i263084.js, new-arrivals_i263084.js, notes_i263084.js
+ *   - checkout_i263083.js, about_i263083.js
+ *   - unisex_i263086.js, gift-quiz_i263086.js
  */
 
 'use strict';
@@ -20,23 +19,31 @@
 (function (global) {
 
   /* -----------------------------------------------------------------------
-     1. CANONICAL KEY DEFINITIONS
+     1. Universal Storage Keys
   ----------------------------------------------------------------------- */
-  const KEYS = {
-    // Primary key (i263084 / NNShared)
-    CART_PRIMARY:    'notesNoir_cart',
-    WISHLIST_PRIMARY:'notesNoir_wishlist',
-    // Secondary key (i263085 / NN_i263085)
-    CART_ALT:        'nn_cart_i263085',
-    WISHLIST_ALT:    'nn_wishlist_i263085',
-    // Search key
-    SEARCH_QUERY:    'nn_search_query',
-  };
+  const ALL_CART_KEYS = [
+    'notesNoir_cart',            // i263084 canonical
+    'nn_cart_i263085',           // i263085
+    'nn_cart_items_i263087',     // i263087
+    'notesAndNoir_cart'          // i263083
+  ];
+
+  const ALL_WISHLIST_KEYS = [
+    'notesNoir_wishlist',        // i263084
+    'nn_wishlist_i263085',       // i263085
+    'notesAndNoir_wishlist'      // i263083
+  ];
+
+  const CART_COUNT_KEYS = [
+    'nn_cart_count_i263087'
+  ];
 
   const FREE_SHIPPING_THRESHOLD = 75;
 
+  let isSyncing = false;
+
   /* -----------------------------------------------------------------------
-     2. SAFE STORAGE HELPERS
+     2. Safe JSON Storage Helpers
   ----------------------------------------------------------------------- */
   function safeRead(key, fallback) {
     try {
@@ -44,143 +51,226 @@
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
       return (parsed !== null && parsed !== undefined) ? parsed : fallback;
-    } catch (_) { return fallback; }
+    } catch (_) {
+      return fallback;
+    }
   }
 
   function safeWrite(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {}
   }
 
   /* -----------------------------------------------------------------------
-     3. CART — read from primary, fall back to alt if primary is empty
+     3. Item Normalization (Handles USD & PKR cleanly)
+  ----------------------------------------------------------------------- */
+  function normalizeItem(item) {
+    if (!item) return null;
+    const id = item.id || (item.name ? String(item.name).toLowerCase().replace(/[^a-z0-9]/g, '-') : 'item-' + Date.now());
+    const name = item.name || item.title || item.product || 'Extrait de Parfum';
+    let rawPrice = item.price !== undefined ? item.price : (item.unitPrice !== undefined ? item.unitPrice : 0);
+    let price = Number(rawPrice) || 0;
+
+    // Normalize test/PKR figures (>= 400) to clean luxury USD prices
+    if (price >= 400) {
+      if (price >= 6000) price = 65;
+      else if (price >= 5000) price = 55;
+      else if (price >= 4000) price = 45;
+      else price = Math.round(price / 100);
+    }
+    if (price <= 0) price = 45;
+
+    const quantity = Number(item.quantity || item.qty || 1) || 1;
+    let image = item.image || item.imageSrc || item.thumbnail || '';
+    const inPages = window.location.pathname.replace(/\\/g, '/').includes('/pages/');
+
+    if (image && !image.startsWith('http') && !image.startsWith('data:')) {
+      if (inPages && !image.startsWith('../')) {
+        image = '../' + image.replace(/^(\.\/|\/)/, '');
+      } else if (!inPages && image.startsWith('../')) {
+        image = image.replace(/^\.\.\//, './');
+      }
+    }
+
+    const size = item.size || '50 ml';
+    const scentFamily = item.scentFamily || item.type || '';
+
+    return {
+      id: id,
+      name: name,
+      title: name,
+      product: name,
+      price: price,
+      unitPrice: price,
+      quantity: quantity,
+      qty: quantity,
+      image: image,
+      imageSrc: image,
+      size: size,
+      scentFamily: scentFamily,
+      type: scentFamily
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     4. Unified Cart State
   ----------------------------------------------------------------------- */
   function getCart() {
-    let cart = safeRead(KEYS.CART_PRIMARY, []);
-    if (!Array.isArray(cart) || cart.length === 0) {
-      const alt = safeRead(KEYS.CART_ALT, []);
-      if (Array.isArray(alt) && alt.length > 0) cart = alt;
+    for (let i = 0; i < ALL_CART_KEYS.length; i++) {
+      const stored = safeRead(ALL_CART_KEYS[i], []);
+      if (Array.isArray(stored) && stored.length > 0) {
+        return stored.map(normalizeItem).filter(Boolean);
+      }
     }
-    return Array.isArray(cart) ? cart : [];
+    return [];
   }
 
   function saveCart(cart) {
-    const data = Array.isArray(cart) ? cart : [];
-    safeWrite(KEYS.CART_PRIMARY, data);
-    safeWrite(KEYS.CART_ALT,     data);
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      const list = Array.isArray(cart) ? cart.map(normalizeItem).filter(Boolean) : [];
+
+      // Write to every member's cart key simultaneously
+      ALL_CART_KEYS.forEach(function (k) {
+        safeWrite(k, list);
+      });
+
+      const totalCount = list.reduce(function (sum, item) {
+        return sum + (Number(item.quantity || item.qty) || 1);
+      }, 0);
+
+      CART_COUNT_KEYS.forEach(function (k) {
+        try { localStorage.setItem(k, String(totalCount)); } catch (_) {}
+      });
+
+      updateBadges();
+      broadcastCartUpdates(list);
+    } finally {
+      isSyncing = false;
+    }
   }
 
   function getCartCount(cart) {
     cart = cart || getCart();
-    return cart.reduce(function (s, i) { return s + (Number(i.quantity) || 1); }, 0);
+    return cart.reduce(function (sum, i) {
+      return sum + (Number(i.quantity || i.qty) || 1);
+    }, 0);
   }
 
   function getCartSubtotal(cart) {
     cart = cart || getCart();
-    return cart.reduce(function (s, i) {
-      const qty = Number(i.quantity) || 1;
-      const price = Number(i.unitPrice || i.price) || 0;
-      return s + price * qty;
+    return cart.reduce(function (sum, i) {
+      const q = Number(i.quantity || i.qty) || 1;
+      const p = Number(i.price || i.unitPrice) || 0;
+      return sum + (p * q);
     }, 0);
   }
 
   function addToCart(product) {
-    if (!product || !product.id) return getCart();
+    if (!product) return getCart();
+    const item = normalizeItem(product);
+    if (!item) return getCart();
+
     const cart = getCart();
-    const existing = cart.find(function (item) { return item.id === product.id; });
+    const existing = cart.find(function (it) {
+      return it.id === item.id || (it.name.toLowerCase() === item.name.toLowerCase() && it.size === item.size);
+    });
+
     if (existing) {
-      existing.quantity = (Number(existing.quantity) || 1) + 1;
+      existing.quantity = (Number(existing.quantity || existing.qty) || 1) + item.quantity;
+      existing.qty = existing.quantity;
     } else {
-      cart.push({
-        id:        product.id,
-        name:      product.name  || '',
-        price:     Number(product.price || product.unitPrice) || 0,
-        unitPrice: Number(product.price || product.unitPrice) || 0,
-        image:     product.image || '',
-        size:      product.size  || '',
-        quantity:  1
-      });
+      cart.push(item);
     }
+
     saveCart(cart);
-    updateBadges();
-    document.dispatchEvent(new CustomEvent('nn:cartUpdated', {
-      detail: { cart: cart, totalItems: getCartCount(cart), subtotal: getCartSubtotal(cart) }
-    }));
+    showToast('Added ' + item.name + ' to your fragrance bag.');
     return cart;
   }
 
   function removeFromCart(productId, size) {
     let cart = getCart();
-    if (size) {
-      cart = cart.filter(function (i) { return !(i.id === productId && i.size === size); });
-    } else {
-      cart = cart.filter(function (i) { return i.id !== productId; });
-    }
+    cart = cart.filter(function (it) {
+      if (size) return !(it.id === productId && it.size === size);
+      return it.id !== productId;
+    });
     saveCart(cart);
-    updateBadges();
-    document.dispatchEvent(new CustomEvent('nn:cartUpdated', {
-      detail: { cart: cart, totalItems: getCartCount(cart), subtotal: getCartSubtotal(cart) }
-    }));
     return cart;
   }
 
+  function clearCart() {
+    saveCart([]);
+    showToast('Your fragrance bag has been cleared.');
+  }
+
   /* -----------------------------------------------------------------------
-     4. WISHLIST
+     5. Unified Wishlist State
   ----------------------------------------------------------------------- */
   function getWishlist() {
-    let wl = safeRead(KEYS.WISHLIST_PRIMARY, []);
-    if (!Array.isArray(wl) || wl.length === 0) {
-      const alt = safeRead(KEYS.WISHLIST_ALT, []);
-      if (Array.isArray(alt) && alt.length > 0) wl = alt;
+    for (let i = 0; i < ALL_WISHLIST_KEYS.length; i++) {
+      const items = safeRead(ALL_WISHLIST_KEYS[i], []);
+      if (Array.isArray(items) && items.length > 0) return items;
     }
-    return Array.isArray(wl) ? wl : [];
+    return [];
   }
 
   function saveWishlist(wl) {
-    const data = Array.isArray(wl) ? wl : [];
-    safeWrite(KEYS.WISHLIST_PRIMARY, data);
-    safeWrite(KEYS.WISHLIST_ALT,     data);
+    const list = Array.isArray(wl) ? wl : [];
+    ALL_WISHLIST_KEYS.forEach(function (k) {
+      safeWrite(k, list);
+    });
+    updateBadges();
+    document.dispatchEvent(new CustomEvent('nn:wishlistUpdated', {
+      detail: { wishlist: list, count: list.length }
+    }));
   }
 
   function toggleWishlist(product) {
     if (!product || !product.id) return getWishlist();
     let wl = getWishlist();
-    const idx = wl.findIndex(function (i) { return i.id === product.id; });
-    let added;
+    const idx = wl.findIndex(function (i) {
+      return (typeof i === 'string' ? i : i.id) === product.id;
+    });
+
     if (idx > -1) {
       wl.splice(idx, 1);
-      added = false;
+      showToast('Removed from wishlist.');
     } else {
-      wl.push({ id: product.id, name: product.name || '', price: product.price || 0, image: product.image || '' });
-      added = true;
+      wl.push({
+        id: product.id,
+        name: product.name || product.title || 'Fragrance',
+        price: Number(product.price || product.unitPrice) || 45,
+        image: product.image || ''
+      });
+      showToast('Saved to wishlist.');
     }
     saveWishlist(wl);
-    updateBadges();
-    document.dispatchEvent(new CustomEvent('nn:wishlistUpdated', {
-      detail: { wishlist: wl, added: added, productId: product.id }
-    }));
     return wl;
   }
 
-  function isInWishlist(productId) {
-    return getWishlist().some(function (i) { return i.id === productId; });
-  }
-
   /* -----------------------------------------------------------------------
-     5. BADGE UPDATES (cart count, wishlist count, shipping banner)
+     6. Badge & Counter Sync Across All Layouts
   ----------------------------------------------------------------------- */
   function updateBadges() {
-    const cart     = getCart();
-    const wl       = getWishlist();
-    const count    = getCartCount(cart);
-    const wlCount  = wl.length;
+    const cart = getCart();
+    const wl = getWishlist();
+    const count = getCartCount(cart);
+    const wlCount = wl.length;
     const subtotal = getCartSubtotal(cart);
 
-    /* --- Cart count badges: covers all selector variants across all members --- */
-    var cartSelectors = [
+    // Cart counters
+    const cartSelectors = [
       '[data-cart-count]',
-      '#nn-cart-count',       /* i263085 */
+      '#nn-cart-count',
+      '#cartBadgeCount',
+      '#discCartBadge',
+      '#cartCount',
+      '#header-cart-count',
+      '.cart-badge',
       '.cart-count',
-      '#cartCount',           /* i263083 checkout */
+      '.disc-cart-badge',
       '.badge-cart'
     ];
     cartSelectors.forEach(function (sel) {
@@ -189,12 +279,13 @@
       });
     });
 
-    /* --- Wishlist count badges --- */
-    var wlSelectors = [
+    // Wishlist counters
+    const wlSelectors = [
       '[data-wishlist-count]',
-      '#nn-wishlist-count',   /* i263085 */
-      '.wishlist-count',
-      '#wishlistCount'
+      '#nn-wishlist-count',
+      '#wishlistCount',
+      '#header-wishlist-count',
+      '.wishlist-count'
     ];
     wlSelectors.forEach(function (sel) {
       document.querySelectorAll(sel).forEach(function (el) {
@@ -202,12 +293,12 @@
       });
     });
 
-    /* --- Shipping banner --- */
+    // Shipping promotion banner
     updateShippingBanner(subtotal);
   }
 
   function updateShippingBanner(subtotal) {
-    var bannerSelectors = [
+    const bannerSelectors = [
       '[data-shipping-promo]',
       '#shipping-promo-text',
       '.shipping-promo-text'
@@ -219,7 +310,7 @@
         } else if (subtotal >= FREE_SHIPPING_THRESHOLD) {
           el.textContent = 'Free shipping unlocked! (Cart: $' + subtotal.toFixed(2) + ')';
         } else {
-          var rem = FREE_SHIPPING_THRESHOLD - subtotal;
+          const rem = FREE_SHIPPING_THRESHOLD - subtotal;
           el.textContent = 'Add $' + rem.toFixed(2) + ' more for free shipping';
         }
       });
@@ -227,86 +318,215 @@
   }
 
   /* -----------------------------------------------------------------------
-     6. SEARCH — store query and redirect to shop-all with param
+     7. Cross-File Broadcasts & Re-render Triggers
   ----------------------------------------------------------------------- */
-  function setSearchQuery(q) {
-    safeWrite(KEYS.SEARCH_QUERY, q);
+  function broadcastCartUpdates(cart) {
+    const totalCount = getCartCount(cart);
+    const subtotal = getCartSubtotal(cart);
+
+    // 1. Dispatch custom events for standard listeners
+    document.dispatchEvent(new CustomEvent('nn:cartUpdated', {
+      detail: { cart: cart, totalItems: totalCount, subtotal: subtotal }
+    }));
+    document.dispatchEvent(new CustomEvent('cart:updated', {
+      detail: { cart: cart, count: totalCount, subtotal: subtotal }
+    }));
+
+    // 2. Trigger i263087 drawer re-render if loaded
+    if (global.NotesAndNoir && typeof global.NotesAndNoir.renderCartDrawer === 'function') {
+      try { global.NotesAndNoir.renderCartDrawer(); } catch (_) {}
+    }
+
+    // 3. Trigger i263085 offcanvas drawer re-render if loaded
+    if (global.NNStore && typeof global.NNStore.updateHeaderBadges === 'function') {
+      try { global.NNStore.updateHeaderBadges(); } catch (_) {}
+    }
+
+    // 4. Trigger shopping-bag page recalculation if present
+    const shoppingBagTable = document.getElementById('nn-bag-items-body');
+    if (shoppingBagTable && typeof global.location !== 'undefined') {
+      // Re-trigger initializeCartData if on shopping-bag page
+      if (global.NNShoppingBag && typeof global.NNShoppingBag.calculateSummary === 'function') {
+        try { global.NNShoppingBag.calculateSummary(); } catch (_) {}
+      }
+    }
+
+    // 5. Trigger i263086 unisex modal re-render
+    const cartItemsContainer = document.getElementById('cartItemsContainer');
+    const cartTotalAmount = document.getElementById('cartTotalAmount');
+    if (cartItemsContainer) {
+      if (cart.length === 0) {
+        cartItemsContainer.innerHTML = '<p class="cart-empty-text">Your bag is currently empty.</p>';
+      } else {
+        cartItemsContainer.innerHTML = cart.map(function (it, idx) {
+          return '<div class="cart-item-row">' +
+            '<div><div class="cart-item-name">' + it.name + '</div>' +
+            '<div class="cart-item-meta">$' + it.price.toFixed(2) + ' &times; ' + (it.quantity || 1) + '</div></div>' +
+            '<button type="button" class="cart-remove-btn" data-nn-remove-id="' + it.id + '">Remove</button>' +
+            '</div>';
+        }).join('');
+      }
+      if (cartTotalAmount) {
+        cartTotalAmount.textContent = '$' + subtotal.toFixed(2);
+      }
+    }
   }
 
-  function getSearchQuery() {
-    return safeRead(KEYS.SEARCH_QUERY, '');
+  /* -----------------------------------------------------------------------
+     8. Luxury Toast Notifications
+  ----------------------------------------------------------------------- */
+  function showToast(message) {
+    let toast = document.getElementById('nn-toast-bridge')
+             || document.getElementById('toastBanner')
+             || document.getElementById('nn-toast');
+
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'nn-toast-bridge';
+      toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);' +
+        'background:#141414;color:#F7F3EE;padding:12px 24px;border-radius:4px;border:1px solid #D8B480;' +
+        'font-size:14px;z-index:999999;opacity:0;transition:opacity 0.3s ease;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,0.5);';
+      document.body.appendChild(toast);
+    }
+
+    toast.textContent = message;
+    toast.style.opacity = '1';
+    clearTimeout(toast._nnTimer);
+    toast._nnTimer = setTimeout(function () {
+      toast.style.opacity = '0';
+    }, 3000);
   }
 
-  function handleSearchSubmit(query, fromPagesFolder) {
+  /* -----------------------------------------------------------------------
+     9. Search & Filter Routing
+  ----------------------------------------------------------------------- */
+  function handleSearchSubmit(query) {
     if (!query || !query.trim()) return;
-    setSearchQuery(query.trim());
-    // Determine path relative to current page
-    var inPages = window.location.pathname.replace(/\\/g, '/').includes('/pages/');
-    var shopAllPath = inPages ? 'shop-all.html' : 'pages/shop-all.html';
-    window.location.href = shopAllPath + '?q=' + encodeURIComponent(query.trim());
+    const q = query.trim();
+    const inPages = window.location.pathname.replace(/\\/g, '/').includes('/pages/');
+    const target = inPages ? 'shop-all.html?q=' : 'pages/shop-all.html?q=';
+    window.location.href = target + encodeURIComponent(q);
   }
 
   /* -----------------------------------------------------------------------
-     7. CROSS-TAB / CROSS-PAGE SYNC via storage events
+     10. Global Button Interceptor & Action Wireup
   ----------------------------------------------------------------------- */
-  window.addEventListener('storage', function (e) {
-    if (!e.key) return;
-    // If one tab writes the primary key, mirror to alt (and vice versa)
-    if (e.key === KEYS.CART_PRIMARY && e.newValue !== null) {
-      try { localStorage.setItem(KEYS.CART_ALT, e.newValue); } catch (_) {}
-    } else if (e.key === KEYS.CART_ALT && e.newValue !== null) {
-      try { localStorage.setItem(KEYS.CART_PRIMARY, e.newValue); } catch (_) {}
-    } else if (e.key === KEYS.WISHLIST_PRIMARY && e.newValue !== null) {
-      try { localStorage.setItem(KEYS.WISHLIST_ALT, e.newValue); } catch (_) {}
-    } else if (e.key === KEYS.WISHLIST_ALT && e.newValue !== null) {
-      try { localStorage.setItem(KEYS.WISHLIST_PRIMARY, e.newValue); } catch (_) {}
-    }
-    // Refresh badges any time cart/wishlist changes in another tab
-    if ([KEYS.CART_PRIMARY, KEYS.CART_ALT, KEYS.WISHLIST_PRIMARY, KEYS.WISHLIST_ALT].indexOf(e.key) > -1) {
-      updateBadges();
-    }
-  });
+  function wireAllButtons() {
+    document.addEventListener('click', function (e) {
+      // 1. Add to Cart Clicks
+      const addBtn = e.target.closest('.card-btn, .btn-add-cart, .nn-add-cart-btn, [data-add-to-cart], #modal-add-to-cart-btn, #genAddBagBtn');
+      if (addBtn) {
+        const card = addBtn.closest('.product-card, .mens-card, .catalog-card, .nn-product-card, .bestseller-card, .na-card, article');
+        let id = addBtn.getAttribute('data-id') || (card && card.getAttribute('data-id'));
+        let name = addBtn.getAttribute('data-product') || addBtn.getAttribute('data-name') || (card && card.getAttribute('data-name'));
+        let price = addBtn.getAttribute('data-price') || (card && card.getAttribute('data-price'));
+        let image = addBtn.getAttribute('data-image') || '';
 
-  /* -----------------------------------------------------------------------
-     8. TOAST NOTIFICATION HELPER
-  ----------------------------------------------------------------------- */
-  function showToast(message, type) {
-    type = type || 'info';
-    // Try multiple possible toast element IDs/classes
-    var toastEl = document.getElementById('toastBanner')
-                || document.getElementById('nn-toast')
-                || document.querySelector('.toast-banner')
-                || document.querySelector('.nn-toast');
-    if (!toastEl) {
-      // Create one on the fly
-      toastEl = document.createElement('div');
-      toastEl.id = 'nn-toast-bridge';
-      toastEl.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);' +
-        'background:#141414;color:#F7F3EE;padding:12px 24px;border-radius:4px;' +
-        'font-size:14px;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;';
-      document.body.appendChild(toastEl);
-    }
-    toastEl.textContent = message;
-    toastEl.style.opacity = '1';
-    clearTimeout(toastEl._nnTimer);
-    toastEl._nnTimer = setTimeout(function () { toastEl.style.opacity = '0'; }, 3000);
+        if (!name && card) {
+          const t = card.querySelector('.product-title, .mens-card-title, .card-title, h2, h3');
+          if (t) name = t.textContent.trim();
+        }
+        if (!price && card) {
+          const pEl = card.querySelector('.product-price, .price, .mens-card-price');
+          if (pEl) {
+            const m = pEl.textContent.replace(/,/g, '').match(/\d+(\.\d+)?/);
+            if (m) price = m[0];
+          }
+        }
+        if (!image && card) {
+          const imgEl = card.querySelector('img');
+          if (imgEl) image = imgEl.getAttribute('src') || '';
+        }
+
+        if (name) {
+          addToCart({
+            id: id || name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+            name: name,
+            price: price || 45,
+            image: image
+          });
+
+          const orig = addBtn.innerHTML;
+          addBtn.innerHTML = 'Added &#10003;';
+          addBtn.classList.add('added');
+          setTimeout(function () {
+            addBtn.innerHTML = orig;
+            addBtn.classList.remove('added');
+          }, 1200);
+        }
+        return;
+      }
+
+      // 2. Remove item click in unisex cart modal
+      const removeBtn = e.target.closest('[data-nn-remove-id], .cart-remove-btn');
+      if (removeBtn) {
+        const remId = removeBtn.getAttribute('data-nn-remove-id');
+        if (remId) {
+          removeFromCart(remId);
+        }
+        return;
+      }
+
+      // 3. Clear Cart Click in modals
+      const clearBtn = e.target.closest('#clearCartBtn, #cartClearBtn, #nn-clear-bag-btn');
+      if (clearBtn) {
+        clearCart();
+        return;
+      }
+
+      // 4. Cart Open Buttons
+      const cartOpenBtn = e.target.closest('#headerCartBtn, #discCartBtn, #cartBtn, [data-bs-target="#nn-cart-offcanvas"]');
+      if (cartOpenBtn) {
+        // If on i263087 page, open drawer
+        if (global.NotesAndNoir && typeof global.NotesAndNoir.openCartDrawer === 'function') {
+          global.NotesAndNoir.openCartDrawer();
+        }
+      }
+    });
+
+    // 5. Custom Event Listener for Quiz & Unisex
+    document.addEventListener('notesnoir:add-to-cart', function (e) {
+      const d = e.detail || {};
+      if (d.name) {
+        addToCart({
+          id: d.id || d.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+          name: d.name,
+          price: d.price || 55,
+          scentFamily: d.type || ''
+        });
+      }
+    });
+
+    // 6. Search Forms Wireup
+    document.querySelectorAll('#searchForm, #headerSearchForm, .search-bar, [role="search"]').forEach(function (form) {
+      form.addEventListener('submit', function (ev) {
+        const input = form.querySelector('input[type="search"], input[type="text"], input[name="q"]');
+        if (input && input.value.trim()) {
+          ev.preventDefault();
+          handleSearchSubmit(input.value);
+        }
+      });
+    });
   }
 
   /* -----------------------------------------------------------------------
-     9. IMAGE ONERROR FALLBACK
+     11. Image Fallback Injection
   ----------------------------------------------------------------------- */
   function attachImageFallbacks() {
-    document.querySelectorAll('img[src]').forEach(function (img) {
-      if (!img.dataset.nnFallback) {
-        img.dataset.nnFallback = '1';
+    document.querySelectorAll('img').forEach(function (img) {
+      if (!img.dataset.nnFallbackBound) {
+        img.dataset.nnFallbackBound = '1';
         img.addEventListener('error', function () {
           if (!this.dataset.nnFallbackUsed) {
             this.dataset.nnFallbackUsed = '1';
             this.style.objectFit = 'cover';
             this.src = 'data:image/svg+xml,' + encodeURIComponent(
-              '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">' +
-              '<rect width="400" height="400" fill="#141414"/>' +
-              '<text x="50%" y="50%" fill="#D8B480" font-size="18" text-anchor="middle" dy=".3em" font-family="Georgia,serif">Notes &amp; Noir</text>' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">' +
+              '<rect width="400" height="500" fill="#141414"/>' +
+              '<circle cx="200" cy="220" r="70" fill="none" stroke="#D8B480" stroke-width="1.5" stroke-dasharray="4 4"/>' +
+              '<text x="50%" y="225" fill="#D8B480" font-size="28" text-anchor="middle" font-family="Georgia,serif">N&amp;N</text>' +
+              '<text x="50%" y="360" fill="#F7F3EE" font-size="14" letter-spacing="3" text-anchor="middle" font-family="sans-serif">NOTES &amp; NOIR</text>' +
+              '<text x="50%" y="385" fill="#D8B480" font-size="10" letter-spacing="2" text-anchor="middle" font-family="sans-serif">EXTRAIT DE PARFUM</text>' +
               '</svg>'
             );
           }
@@ -316,93 +536,63 @@
   }
 
   /* -----------------------------------------------------------------------
-     10. ACTIVE NAV LINK HIGHLIGHT
+     12. Cross-Tab Storage Event Synchronization
   ----------------------------------------------------------------------- */
-  function highlightActiveNavLink() {
-    var currentPath = window.location.pathname.replace(/\\/g, '/');
-    var currentFile = currentPath.split('/').pop() || 'index.html';
-    document.querySelectorAll('a.nav-link, a.nn-nav-link, .nav-list a, .nn-nav a').forEach(function (a) {
-      var href = (a.getAttribute('href') || '').split('?')[0].split('#')[0];
-      var linkFile = href.split('/').pop();
-      if (linkFile && linkFile === currentFile) {
-        a.classList.add('active');
-        a.setAttribute('aria-current', 'page');
-      }
-    });
-  }
+  window.addEventListener('storage', function (e) {
+    if (!e.key) return;
+    if (ALL_CART_KEYS.indexOf(e.key) > -1 || ALL_WISHLIST_KEYS.indexOf(e.key) > -1) {
+      updateBadges();
+      const currentCart = getCart();
+      broadcastCartUpdates(currentCart);
+    }
+  });
 
   /* -----------------------------------------------------------------------
-     11. EXPOSE UNIFIED API
+     13. Expose Unified API and Backward-Compatibility Bridges
   ----------------------------------------------------------------------- */
   global.NN = {
-    KEYS: KEYS,
-    FREE_SHIPPING_THRESHOLD: FREE_SHIPPING_THRESHOLD,
-    // Cart
-    getCart:          getCart,
-    saveCart:         saveCart,
-    getCartCount:     getCartCount,
-    getCartSubtotal:  getCartSubtotal,
-    addToCart:        addToCart,
-    removeFromCart:   removeFromCart,
-    // Wishlist
-    getWishlist:      getWishlist,
-    saveWishlist:     saveWishlist,
-    toggleWishlist:   toggleWishlist,
-    isInWishlist:     isInWishlist,
-    // UI
-    updateBadges:          updateBadges,
-    updateShippingBanner:  updateShippingBanner,
-    showToast:             showToast,
-    attachImageFallbacks:  attachImageFallbacks,
-    // Search
-    setSearchQuery:    setSearchQuery,
-    getSearchQuery:    getSearchQuery,
+    getCart: getCart,
+    saveCart: saveCart,
+    addToCart: addToCart,
+    removeFromCart: removeFromCart,
+    clearCart: clearCart,
+    getCartCount: getCartCount,
+    getCartSubtotal: getCartSubtotal,
+    getWishlist: getWishlist,
+    saveWishlist: saveWishlist,
+    toggleWishlist: toggleWishlist,
+    updateBadges: updateBadges,
+    updateShippingBanner: updateShippingBanner,
+    showToast: showToast,
     handleSearchSubmit: handleSearchSubmit
   };
 
-  /* Backward-compat shim: i263084's NNShared and i263087's updateHeaderCounters */
+  // i263084 compatibility bridge
   global.NNShared = {
     FREE_SHIPPING_THRESHOLD: FREE_SHIPPING_THRESHOLD,
-    getCart:          getCart,
-    saveCart:         saveCart,
-    getWishlist:      getWishlist,
-    getCartCount:     getCartCount,
-    getCartSubtotal:  getCartSubtotal,
-    addToCart:        addToCart,
+    getCart: getCart,
+    saveCart: saveCart,
+    getWishlist: getWishlist,
+    getCartCount: getCartCount,
+    getCartSubtotal: getCartSubtotal,
+    addToCart: addToCart,
     updateHeaderCounters: updateBadges,
     updateShippingBanner: updateShippingBanner
   };
   global.updateHeaderCounters = updateBadges;
 
   /* -----------------------------------------------------------------------
-     12. BOOT
+     14. Initialize Everything on DOM Ready
   ----------------------------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', function () {
+    // Sync cart across keys initially to ensure consistent state
+    const currentCart = getCart();
+    if (currentCart.length > 0) {
+      saveCart(currentCart);
+    }
     updateBadges();
     attachImageFallbacks();
-    highlightActiveNavLink();
-
-    /* Wire header search forms across all design systems */
-    document.querySelectorAll(
-      '#headerSearchForm, #nn-search-form, .search-form, [data-nn-search-form]'
-    ).forEach(function (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var input = form.querySelector('input[type="search"], input[type="text"], .search-input, #headerSearchInput, #nn-search-input');
-        if (input && input.value.trim()) {
-          handleSearchSubmit(input.value.trim());
-        }
-      });
-    });
-
-    /* Keyboard search trigger (Enter key on search input in topbar) */
-    document.querySelectorAll('.nn-topbar input, .utility-bar input').forEach(function (inp) {
-      inp.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && this.value.trim()) {
-          handleSearchSubmit(this.value.trim());
-        }
-      });
-    });
+    wireAllButtons();
   });
 
-}(window));
+})(window);

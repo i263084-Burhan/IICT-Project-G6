@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Notes & Noir Fragrances — Scent Finder Controller (scent-finder_i263085.js)
  * Roll Number: i263085
  *
@@ -14,10 +14,10 @@
   const STORAGE_KEY = "nn_scent_finder_i263085";
 
   const CATEGORY_MAP = {
-    Woody: "shop.html?category=Woody%20%26%20Oud",
-    Floral: "shop.html?category=Floral%20%26%20Musk",
-    Fresh: "shop.html?category=Floral%20%26%20Musk",
-    Sweet: "shop.html?category=Amber%20%26%20Spice"
+    Woody: "shop-all.html?category=Woody%20%26%20Oud",
+    Floral: "shop-all.html?category=Floral%20%26%20Musk",
+    Fresh: "shop-all.html?category=Floral%20%26%20Musk",
+    Sweet: "shop-all.html?category=Amber%20%26%20Spice"
   };
 
   function getStoredFamily() {

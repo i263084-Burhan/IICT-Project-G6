@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Notes & Noir Fragrances — Shopping Bag Controller (shopping-bag_i263085.js)
  * Roll Number: i263085
  * Strictly semantic Vanilla JavaScript (ES6+), no frameworks or external dependencies.
@@ -92,6 +92,13 @@
      Cart Storage Persistence & Initialization
      ------------------------------------------------------------------------ */
   function initializeCartData() {
+    if (window.NN && typeof window.NN.getCart === 'function') {
+      const bridgeCart = window.NN.getCart();
+      if (Array.isArray(bridgeCart) && bridgeCart.length > 0) {
+        state.cart = bridgeCart;
+        return;
+      }
+    }
     const raw = localStorage.getItem(STORAGE_KEYS.CART);
     if (raw === null) {
       // Key has never been initialized: seed default items
