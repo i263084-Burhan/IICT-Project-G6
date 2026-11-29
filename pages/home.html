@@ -13,8 +13,9 @@
 
   <!-- External Stylesheet (Named with Roll Number i263087) -->
   <link rel="stylesheet" href="../css/style_i263087.css" />
+  <link rel="stylesheet" href="../css/nn_isolation.css" />
 </head>
-<body>
+<body class="page-home">
 
   <!-- Shared Header (Navigation Bar) -->
   <header class="site-header">
@@ -31,7 +32,7 @@
         </svg>
 
         <!-- Left: N&N Perfume Bottle Emblem + Brand Name + Tagline -->
-        <a href="home.html" class="brand-lockup" aria-label="Notes &amp; Noir Home">
+        <a href="../index.html" class="brand-lockup" aria-label="Notes &amp; Noir Home">
           <svg class="brand-emblem" viewBox="0 0 96 84" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="nnGoldGradHeader" x1="0" y1="0" x2="96" y2="84" gradientUnits="userSpaceOnUse">
@@ -59,14 +60,56 @@
         <!-- Center: Navigation Links -->
         <nav class="main-nav" aria-label="Primary Navigation">
           <ul class="nav-list">
-            <li><a href="home.html" class="nav-link active" aria-current="page">Home</a></li>
-            <li><a href="shop-all.html" class="nav-link">Shop All</a></li>
-            <li><a href="mens.html" class="nav-link">Men</a></li>
-            <li><a href="shop-all.html?category=women" class="nav-link">Women</a></li>
-            <li><a href="shop-all.html?category=unisex" class="nav-link">Unisex</a></li>
-            <li><a href="shop-all.html?category=kids" class="nav-link">Kids</a></li>
-            <li><a href="shop-all.html?category=gift-sets" class="nav-link">Gift Sets</a></li>
-            <li><a href="discover.html" class="nav-link">Discover</a></li>
+            <li><a href="../index.html" class="nav-link active" aria-current="page">Home</a></li>
+            
+            <!-- Shop Dropdown: Includes all shop and collection pages -->
+            <li class="nav-item-dropdown">
+              <a href="shop-all.html" class="nav-link dropdown-toggle" id="shopNavDropdown" aria-haspopup="true" aria-expanded="false">
+                Shop <span class="dropdown-caret">&#9662;</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-wide" aria-labelledby="shopNavDropdown">
+                <li><a href="shop-all.html">All Fragrances</a></li>
+                <li><a href="shop.html">Shop Catalog</a></li>
+                <li><a href="bestsellers.html">Bestsellers</a></li>
+                <li><a href="new-arrivals.html">New Arrivals</a></li>
+                <li><a href="product-details.html">Product Details</a></li>
+                <li class="dropdown-divider"></li>
+                <li><a href="mens.html">Men's Collection</a></li>
+                <li><a href="women.html">Women's Collection</a></li>
+                <li><a href="unisex.html">Unisex Fragrances</a></li>
+                <li><a href="shop-all.html?category=kids">Kids Collection</a></li>
+                <li><a href="gift-scents.html">Gift Sets &amp; Quiz</a></li>
+              </ul>
+            </li>
+
+            <!-- Fragrance Notes & Scent Discovery -->
+            <li class="nav-item-dropdown">
+              <a href="shop-by-notes.html" class="nav-link dropdown-toggle" id="discoverNavDropdown" aria-haspopup="true" aria-expanded="false">
+                Explore <span class="dropdown-caret">&#9662;</span>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="discoverNavDropdown">
+                <li><a href="shop-by-notes.html">Shop by Fragrance Notes</a></li>
+                <li><a href="scent-finder.html">Find Your Signature Scent</a></li>
+                <li><a href="discover.html">Scent Discovery Feed</a></li>
+                <li><a href="gift-scents.html">Gift Scents Experience</a></li>
+              </ul>
+            </li>
+
+            <!-- Bag & Checkout -->
+            <li class="nav-item-dropdown">
+              <a href="shopping-bag.html" class="nav-link dropdown-toggle" id="bagNavDropdown" aria-haspopup="true" aria-expanded="false">
+                Bag <span class="dropdown-caret">&#9662;</span>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="bagNavDropdown">
+                <li><a href="shopping-bag.html">Shopping Bag</a></li>
+                <li><a href="checkout.html">Checkout</a></li>
+              </ul>
+            </li>
+
+            <!-- Brand Story & Support -->
+            <li><a href="about.html" class="nav-link">About</a></li>
+            <li><a href="blog.html" class="nav-link">Blog</a></li>
+            <li><a href="contact.html" class="nav-link">Contact</a></li>
           </ul>
         </nav>
 
@@ -132,7 +175,7 @@
             <div class="hero-bottle-frame">
               <div class="bottle-photo-wrap bottle-photo-wrap--hero">
                 <img
-                  src="../images/6.png"
+                  src="../images/"6.png"
                   alt="Notes &amp; Noir Signature Midnight Perfume Bottle"
                   class="bottle-photo bottle-photo--hero"
                 />
@@ -176,7 +219,7 @@
             <span class="category-meta">Oud &amp; Leather</span>
           </a>
 
-          <a href="shop-all.html?category=women" class="category-card">
+          <a href="women.html" class="category-card">
             <span class="category-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
                 <circle cx="16" cy="6" r="2.5" />
@@ -189,7 +232,7 @@
             <span class="category-meta">Velvet Florals</span>
           </a>
 
-          <a href="shop-all.html?category=unisex" class="category-card">
+          <a href="unisex.html" class="category-card">
             <span class="category-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
                 <rect x="12.5" y="4" width="7" height="4" rx="1" />
@@ -214,7 +257,7 @@
             <span class="category-meta">Soft Citrus Mist</span>
           </a>
 
-          <a href="shop-all.html?category=gift-sets" class="category-card">
+          <a href="gift-scents.html" class="category-card">
             <span class="category-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
                 <rect x="5" y="11" width="22" height="4.5" rx="1" />
@@ -248,7 +291,7 @@
             <div class="product-media">
               <span class="product-badge">Bestseller</span>
               <img
-                src="../images/4.png"
+                src="../images/"4.png"
                 alt="Noir Oud Elixir Perfume Bottle"
                 class="bottle-photo bottle-photo--card bottle-photo--amber"
               />
@@ -270,7 +313,7 @@
             <div class="product-media product-media--light-blend">
               <span class="product-badge">Iconic</span>
               <img
-                src="../images/7.png"
+                src="../images/"7.png"
                 alt="Velvet Amber Rose Perfume Bottle"
                 class="bottle-photo bottle-photo--card bottle-photo--light-blend"
               />
@@ -296,7 +339,7 @@
             <div class="product-media">
               <span class="product-badge">Signature</span>
               <img
-                src="../images/6.png"
+                src="../images/"6.png"
                 alt="Imperial Falcon Oud Perfume Bottle"
                 class="bottle-photo bottle-photo--card bottle-photo--falcon"
               />
@@ -322,7 +365,7 @@
             <div class="product-media">
               <span class="product-badge">Reserve</span>
               <img
-                src="../images/8.png"
+                src="../images/"8.png"
                 alt="Saffron &amp; Smoke Perfume Bottle"
                 class="bottle-photo bottle-photo--card bottle-photo--saffron"
               />
@@ -349,7 +392,7 @@
           <div class="story-visual">
             <div class="bottle-photo-wrap bottle-photo-wrap--story">
               <img
-                src="../images/5.png"
+                src="../images/"5.png"
                 alt="Notes &amp; Noir Artisan Atelier Bottles"
                 class="bottle-photo bottle-photo--story"
               />
@@ -445,12 +488,13 @@
           <div>
             <h2 class="footer-col-title">Quick Links</h2>
             <ul class="footer-links">
-              <li><a href="home.html">Home</a></li>
+              <li><a href="../index.html">Home</a></li>
               <li><a href="shop-all.html">Shop All</a></li>
               <li><a href="mens.html">Men's Collection</a></li>
-              <li><a href="../women.html">Women's Edit</a></li>
-              <li><a href="shop-all.html?category=gift-sets">Gift Sets</a></li>
+              <li><a href="women.html">Women's Edit</a></li>
+              <li><a href="gift-scents.html">Gift Sets</a></li>
               <li><a href="#newsletterEmail">Contact</a></li>
+              <li><a href="discover.html">Discover</a></li>
             </ul>
           </div>
 
@@ -532,6 +576,7 @@
   <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
   <!-- External Script (Named with Roll Number i263087) -->
+  <script src="../js/nn_shared_bridge.js"></script>
   <script src="../js/main_i263087.js"></script>
 </body>
 </html>

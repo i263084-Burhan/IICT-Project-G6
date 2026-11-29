@@ -1,6 +1,6 @@
 /* ==========================================================================
    Notes & Noir — Unisex Perfumes Webpage Functionality (i263086)
-   Handles: Add to Cart & cart count, Perfume search, Email validation
+   Handles: Unified Add to Cart & cart count, Perfume search, Email validation
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -31,10 +31,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let toastTimer = null;
 
   /* ------------------------------------------------------------------------
-     Utility: Format PKR Currency & Show Luxury Toast
+     Utility: Format Currency & Show Luxury Toast
      ------------------------------------------------------------------------ */
   function formatPrice(amount) {
-    return "Rs. " + Number(amount).toLocaleString("en-US");
+    const num = Number(amount) || 0;
+    if (window.NN && num > 0 && num < 400) {
+      return "$" + num.toFixed(2);
+    }
+    return "Rs. " + num.toLocaleString("en-US");
   }
 
   function showToast(message) {
@@ -48,11 +52,25 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ------------------------------------------------------------------------
-     1. Add to Cart & Cart Count
+     1. Add to Cart & Cart Count (Synced with Unified window.NN Store)
      ------------------------------------------------------------------------ */
+  function getActiveCart() {
+    if (window.NN && typeof window.NN.getCart === "function") {
+      return window.NN.getCart().map((item) => ({
+        id: item.id,
+        name: item.name,
+        type: item.scentFamily || item.type || "Fragrance",
+        price: Number(item.price || item.unitPrice) || 0,
+        qty: Number(item.quantity || item.qty) || 1
+      }));
+    }
+    return cart;
+  }
+
   function updateCartUI() {
-    const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const activeCart = getActiveCart();
+    const totalQty = activeCart.reduce((sum, item) => sum + item.qty, 0);
+    const totalPrice = activeCart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
     if (cartCountEl) {
       cartCountEl.textContent = String(totalQty);
@@ -64,12 +82,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!cartItemsContainer) return;
 
-    if (cart.length === 0) {
+    if (activeCart.length === 0) {
       cartItemsContainer.innerHTML = '<p class="cart-empty-text">Your bag is currently empty.</p>';
       return;
     }
 
-    cartItemsContainer.innerHTML = cart
+    cartItemsContainer.innerHTML = activeCart
       .map(
         (item, index) => `
           <div class="cart-item-row">
@@ -77,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="cart-item-name">${item.name}</div>
               <div class="cart-item-meta">${item.type} &bull; ${formatPrice(item.price)} &times; ${item.qty}</div>
             </div>
-            <button type="button" class="cart-remove-btn" data-remove-index="${index}">Remove</button>
+            <button type="button" class="cart-remove-btn" data-remove-index="${index}" data-nn-remove-id="${item.id || ""}">Remove</button>
           </div>
         `
       )
@@ -85,15 +103,24 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function addToCart(name, type, price, buttonEl) {
-    const existing = cart.find((item) => item.name === name);
-    if (existing) {
-      existing.qty += 1;
+    if (window.NN && typeof window.NN.addToCart === "function") {
+      window.NN.addToCart({
+        id: name.toLowerCase().replace(/[^a-z0-9]/g, "-"),
+        name: name,
+        price: Number(price),
+        scentFamily: type
+      });
     } else {
-      cart.push({ name, type, price: Number(price), qty: 1 });
+      const existing = cart.find((item) => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ name, type, price: Number(price), qty: 1 });
+      }
+      showToast(`${name} added to your scent bag.`);
     }
 
     updateCartUI();
-    showToast(`${name} added to your scent bag.`);
 
     if (buttonEl) {
       buttonEl.textContent = "Added \u2713";
@@ -120,13 +147,26 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("notesnoir:add-to-cart", (event) => {
     const detail = event.detail || {};
     if (!detail.name) return;
+    if (window.NN && typeof window.NN.addToCart === "function") {
+      updateCartUI();
+      return;
+    }
     addToCart(detail.name, detail.type || "Gift Edition", detail.price || 0, null);
   });
 
+  document.addEventListener("nn:cartUpdated", updateCartUI);
+
   if (cartItemsContainer) {
     cartItemsContainer.addEventListener("click", (event) => {
-      const target = event.target.closest("[data-remove-index]");
+      const target = event.target.closest("[data-remove-index], [data-nn-remove-id]");
       if (!target) return;
+      const nnId = target.getAttribute("data-nn-remove-id");
+      if (nnId && window.NN && typeof window.NN.removeFromCart === "function") {
+        window.NN.removeFromCart(nnId);
+        updateCartUI();
+        showToast("Item removed from bag.");
+        return;
+      }
       const index = Number(target.dataset.removeIndex);
       if (!Number.isNaN(index)) {
         const removed = cart.splice(index, 1)[0];
@@ -140,6 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function openCartModal() {
     if (!cartModal) return;
+    updateCartUI();
     cartModal.hidden = false;
   }
 
@@ -154,9 +195,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (clearCartBtn) {
     clearCartBtn.addEventListener("click", () => {
-      cart.length = 0;
+      if (window.NN && typeof window.NN.clearCart === "function") {
+        window.NN.clearCart();
+      } else {
+        cart.length = 0;
+        showToast("Your scent bag has been cleared.");
+      }
       updateCartUI();
-      showToast("Your scent bag has been cleared.");
     });
   }
 

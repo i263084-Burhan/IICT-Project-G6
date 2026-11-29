@@ -1,6 +1,6 @@
 const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
 /**
- * Notes & Noir â€” Shared Catalog, Persistent Cart & Page Interactions
+ * Notes & Noir — Shared Catalog, Persistent Cart & Page Interactions
  * Script: js/main_i263087.js
  * Roll Number: i263087
  */
@@ -28,7 +28,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Smoky Birch, Wild Thyme',
       heartNotes: 'Indonesian Agarwood, Papyrus',
       baseNotes: 'Black Amber, Roasted Tonka Bean',
-      notes: 'Smoky Birch â€¢ Indonesian Agarwood â€¢ Black Amber & Tonka',
+      notes: 'Smoky Birch • Indonesian Agarwood • Black Amber & Tonka',
       image: 'images/4.png',
       imageClass: 'bottle-photo--amber',
       hasThirdPartyBrand: false,
@@ -48,7 +48,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Pink Pepper, Bergamot Zest',
       heartNotes: 'Damask Rose, Golden Saffron',
       baseNotes: 'Cashmere Musk, Amber Crystal',
-      notes: 'Damask Rose â€¢ Golden Saffron â€¢ Cashmere Musk',
+      notes: 'Damask Rose • Golden Saffron • Cashmere Musk',
       image: 'images/7.png',
       imageClass: 'bottle-photo--light-blend',
       hasThirdPartyBrand: true,
@@ -69,7 +69,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Calabrian Bergamot, Pink Grapefruit',
       heartNotes: 'Crushed Black Pepper, Aquatic Mint',
       baseNotes: 'Smoked Cedarwood, Oceanic Ambergris',
-      notes: 'Calabrian Bergamot â€¢ Black Pepper & Mint â€¢ Smoked Cedarwood',
+      notes: 'Calabrian Bergamot • Black Pepper & Mint • Smoked Cedarwood',
       image: 'images/3.png',
       imageClass: 'bottle-photo--blue',
       hasThirdPartyBrand: true,
@@ -90,7 +90,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Persian Crimson Saffron, Coriander Seed',
       heartNotes: 'Smoked Incense Resin, Dried Cade',
       baseNotes: 'Smoked Suede Leather, Dark Vetiver',
-      notes: 'Persian Red Saffron â€¢ Incense Resin â€¢ Smoked Suede Leather',
+      notes: 'Persian Red Saffron • Incense Resin • Smoked Suede Leather',
       image: 'images/8.png',
       imageClass: 'bottle-photo--saffron',
       hasThirdPartyBrand: false,
@@ -110,7 +110,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Smoked Cardamom, Szechuan Pepper',
       heartNotes: 'Royal Falcon Agarwood, Incense Tear',
       baseNotes: 'Tuscan Leather, Smoked Birch Tar',
-      notes: 'Black Cardamom â€¢ Royal Aged Oud â€¢ Smoked Tuscan Leather',
+      notes: 'Black Cardamom • Royal Aged Oud • Smoked Tuscan Leather',
       image: 'images/6.png',
       imageClass: 'bottle-photo--falcon',
       hasThirdPartyBrand: true,
@@ -130,7 +130,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Golden Ambergris, Cardamom Pods',
       heartNotes: 'Spiced Nutmeg, Smoked Tobacco Leaf',
       baseNotes: 'Madagascar Vanilla, Aged Bourbon Oak',
-      notes: 'Golden Ambergris â€¢ Spiced Nutmeg & Tobacco â€¢ Aged Bourbon Oak',
+      notes: 'Golden Ambergris • Spiced Nutmeg & Tobacco • Aged Bourbon Oak',
       image: 'images/5.png',
       imageClass: 'bottle-photo--story',
       hasThirdPartyBrand: true,
@@ -150,7 +150,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Sparkling Bergamot, White Nectar',
       heartNotes: 'Warm Amber, White Orchid Petals',
       baseNotes: 'Madagascar Vanilla, Creamy Cedar',
-      notes: 'Madagascar Vanilla â€¢ Warm Amber â€¢ White Orchid',
+      notes: 'Madagascar Vanilla • Warm Amber • White Orchid',
       image: 'images/5.png',
       imageClass: 'bottle-photo--story',
       hasThirdPartyBrand: true,
@@ -170,7 +170,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Crushed Juniper, Clary Sage',
       heartNotes: 'Atlas Cedarwood, Smoked Cypress',
       baseNotes: 'Mineral Musk, Dark Vetiver Root',
-      notes: 'Crushed Juniper â€¢ Atlas Cedarwood â€¢ Mineral Musk & Vetiver',
+      notes: 'Crushed Juniper • Atlas Cedarwood • Mineral Musk & Vetiver',
       image: 'images/10.png',
       imageClass: 'bottle-photo--obsidian',
       hasThirdPartyBrand: false,
@@ -190,7 +190,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Midnight Rose, Pink Pepper',
       heartNotes: 'Black Currant, Orris Butter',
       baseNotes: 'Creamy Sandalwood, Smoked Amber',
-      notes: 'Midnight Rose â€¢ Pink Pepper â€¢ Creamy Sandalwood',
+      notes: 'Midnight Rose • Pink Pepper • Creamy Sandalwood',
       image: 'images/12.jpeg',
       imageClass: 'bottle-photo--ruby',
       hasThirdPartyBrand: true,
@@ -210,7 +210,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Blood Orange, Crushed Pink Pepper',
       heartNotes: 'Tuscan Cypress, Neroli Absolute',
       baseNotes: 'Haitian Vetiver, Creamy Sandalwood',
-      notes: 'Blood Orange & Pink Pepper â€¢ Tuscan Cypress â€¢ Vetiver & Sandalwood',
+      notes: 'Blood Orange & Pink Pepper • Tuscan Cypress • Vetiver & Sandalwood',
       image: 'images/12.jpeg',
       imageClass: 'bottle-photo--ruby',
       hasThirdPartyBrand: true,
@@ -230,7 +230,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Wild Mountain Honey, Cinnamon Bark',
       heartNotes: 'Benzoin Resin, Roasted Praline',
       baseNotes: 'Smoked Oak, Golden Labdanum',
-      notes: 'Wild Mountain Honey â€¢ Benzoin Resin â€¢ Smoked Oak & Tobacco',
+      notes: 'Wild Mountain Honey • Benzoin Resin • Smoked Oak & Tobacco',
       image: 'images/9.jpeg',
       imageClass: 'bottle-photo--honey',
       hasThirdPartyBrand: true,
@@ -251,7 +251,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Wildflower Honey, Apricot Nectar',
       heartNotes: 'Benzoin Resin, Roasted Almond',
       baseNotes: 'Smoked Vanilla, Velvet Amber',
-      notes: 'Wildflower Honey â€¢ Benzoin Resin â€¢ Roasted Almond',
+      notes: 'Wildflower Honey • Benzoin Resin • Roasted Almond',
       image: 'images/9.jpeg',
       imageClass: 'bottle-photo--honey',
       hasThirdPartyBrand: true,
@@ -271,7 +271,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Sweet Mandarin, Clementine Peel',
       heartNotes: 'Orange Blossom, White Lily',
       baseNotes: 'Cotton Musk, Clean Cedar',
-      notes: 'Sweet Mandarin â€¢ Orange Blossom â€¢ Cotton Musk',
+      notes: 'Sweet Mandarin • Orange Blossom • Cotton Musk',
       image: 'images/11.jpeg',
       imageClass: 'bottle-photo--pink-blend',
       hasThirdPartyBrand: true,
@@ -291,7 +291,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'White Peach, Bergamot Water',
       heartNotes: 'Chamomile Mist, Jasmine Petals',
       baseNotes: 'Soft Vanilla, Sheer Musk',
-      notes: 'White Peach â€¢ Chamomile Mist â€¢ Soft Vanilla',
+      notes: 'White Peach • Chamomile Mist • Soft Vanilla',
       image: 'images/7.png',
       imageClass: 'bottle-photo--light-blend',
       hasThirdPartyBrand: true,
@@ -311,7 +311,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
       topNotes: 'Crisp Pear, Green Apple',
       heartNotes: 'Neroli Blossom, Crushed Leaves',
       baseNotes: 'Clean Cedar, White Amber',
-      notes: 'Crisp Pear â€¢ Neroli Blossom â€¢ Clean Cedar',
+      notes: 'Crisp Pear • Neroli Blossom • Clean Cedar',
       image: 'images/9.jpeg',
       imageClass: 'bottle-photo--honey',
       hasThirdPartyBrand: true,
@@ -443,7 +443,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
         return;
       }
       const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-      showToast(`Order reserved (${formatMoney(subtotal)}) â€” Thank you for choosing Notes & Noir.`);
+      showToast(`Order reserved (${formatMoney(subtotal)}) — Thank you for choosing Notes & Noir.`);
     });
 
     drawer.addEventListener('click', (event) => {
@@ -656,7 +656,7 @@ const NN_IMG_PREFIX = window.location.pathname.includes("/pages/") ? "../" : "";
     const readUrlParams = () => {
       const params = new URLSearchParams(window.location.search);
       const rawCategory = (params.get('category') || '').trim().toLowerCase();
-      const rawSearch = (params.get('search') || '').trim();
+      const rawSearch = (params.get('search') || params.get('q') || params.get('note') || '').trim();
 
       if (VALID_CATEGORIES.has(rawCategory)) {
         state.category = rawCategory;

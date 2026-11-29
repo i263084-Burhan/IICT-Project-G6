@@ -28,8 +28,9 @@
   <!-- Shared & Page Stylesheets -->
   <link rel="stylesheet" href="../css/style_i263084.css" />
   <link rel="stylesheet" href="../css/new-arrivals_i263084.css" />
+  <link rel="stylesheet" href="../css/nn_isolation.css" />
 </head>
-<body class="nn-new-arrivals-page">
+<body class="nn-new-arrivals-page page-new-arrivals">
 
   <!-- Top Utility Bar -->
   <div class="nn-top-bar">
@@ -45,27 +46,27 @@
       </div>
 
       <div class="nn-top-actions d-flex align-items-center gap-3 gap-md-4">
-        <a href="shop.html#search" class="nn-top-link">
+        <a href="shop-all.html" class="nn-top-link">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           <span>Search</span>
         </a>
-        <a href="account.html" class="nn-top-link">
+        <a href="checkout.html" class="nn-top-link">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
             <circle cx="12" cy="7" r="4"></circle>
           </svg>
           <span>Account</span>
         </a>
-        <a href="wishlist.html" class="nn-top-link">
+        <a href="shopping-bag.html" class="nn-top-link">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
           <span>Wishlist (<span id="wishlist-count" data-wishlist-count>0</span>)</span>
         </a>
-        <a href="cart.html" class="nn-top-link">
+        <a href="shopping-bag.html" class="nn-top-link">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -115,7 +116,7 @@
                 Shop &#9662;
               </a>
               <ul class="dropdown-menu nn-dropdown-menu" aria-labelledby="shopDropdown">
-                <li><a class="dropdown-item" href="shop.html">All Fragrances</a></li>
+                <li><a class="dropdown-item" href="shop-all.html">All Fragrances</a></li>
                 <li><a class="dropdown-item" href="bestsellers.html">Bestsellers</a></li>
                 <li><a class="dropdown-item active" aria-current="page" href="new-arrivals.html">New Arrivals</a></li>
                 <li><a class="dropdown-item" href="shop-by-notes.html">Shop by Fragrance Notes</a></li>
@@ -192,7 +193,7 @@
           <h2 class="nn-footer-heading">Quick Links</h2>
           <ul class="list-unstyled nn-footer-links mb-0">
             <li><a href="../index.html">Home</a></li>
-            <li><a href="shop.html">Shop</a></li>
+            <li><a href="shop-all.html">Shop</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="blog.html">Blog</a></li>
             <li><a href="contact.html">Contact</a></li>
@@ -202,10 +203,10 @@
         <div class="col-lg-3 col-md-6 col-6 nn-footer-col">
           <h2 class="nn-footer-heading">Customer Care</h2>
           <ul class="list-unstyled nn-footer-links mb-0">
-            <li><a href="faq.html">FAQs</a></li>
-            <li><a href="shipping.html">Shipping</a></li>
-            <li><a href="returns.html">Returns</a></li>
-            <li><a href="track-order.html">Track Order</a></li>
+            <li><a href="contact.html#faq">FAQs</a></li>
+            <li><a href="contact.html#shipping">Shipping</a></li>
+            <li><a href="contact.html#returns">Returns</a></li>
+            <li><a href="contact.html#track-order">Track Order</a></li>
             <li><a href="contact.html">Contact Us</a></li>
           </ul>
         </div>
@@ -259,6 +260,7 @@
   ></script>
 
   <!-- Shared & Page Scripts -->
+  <script src="../js/nn_shared_bridge.js"></script>
   <script src="../js/shared_i263084.js"></script>
   <script src="../js/new-arrivals_i263084.js"></script>
 </body>

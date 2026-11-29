@@ -247,11 +247,12 @@
   }
 
   function syncShopLinks() {
-    const shopLinks = document.querySelectorAll('a[href^="shop.html"]');
+    const shopLinks = document.querySelectorAll('a[href^="shop-all.html"], a[href^="shop.html"]');
     shopLinks.forEach((link) => {
+      const baseHref = link.getAttribute('href').split('?')[0];
       link.setAttribute(
         'href',
-        selectedNoteId ? `shop.html?note=${encodeURIComponent(selectedNoteId)}` : 'shop.html'
+        selectedNoteId ? `${baseHref}?note=${encodeURIComponent(selectedNoteId)}` : baseHref
       );
     });
   }

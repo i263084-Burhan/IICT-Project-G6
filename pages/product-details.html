@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -16,8 +16,9 @@
 
   <!-- Custom Stylesheet (Roll Number: i263085) -->
   <link rel="stylesheet" href="../css/style_i263085.css">
+  <link rel="stylesheet" href="../css/nn_isolation.css" />
 </head>
-<body>
+<body class="page-product-details">
   <a href="#main-content" class="nn-skip-link">Skip to main content</a>
 
   <!-- Top Announcement & Utility Bar -->
@@ -90,14 +91,14 @@
               <a class="nav-link" href="../index.html">Home</a>
             </li>
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle active" href="shop.html" id="nnShopDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-current="page">
+              <a class="nav-link dropdown-toggle active" href="shop-all.html" id="nnShopDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-current="page">
                 Shop
               </a>
               <ul class="dropdown-menu" aria-labelledby="nnShopDropdown">
-                <li><a class="dropdown-item" href="shop.html">All Fragrances</a></li>
-                <li><a class="dropdown-item" href="shop.html?category=Woody%20%26%20Oud">Woody &amp; Oud</a></li>
-                <li><a class="dropdown-item" href="shop.html?category=Floral%20%26%20Musk">Floral &amp; Musk</a></li>
-                <li><a class="dropdown-item" href="shop.html?category=Amber%20%26%20Spice">Amber &amp; Spice</a></li>
+                <li><a class="dropdown-item" href="shop-all.html">All Fragrances</a></li>
+                <li><a class="dropdown-item" href="shop-all.html?category=Woody%20%26%20Oud">Woody &amp; Oud</a></li>
+                <li><a class="dropdown-item" href="shop-all.html?category=Floral%20%26%20Musk">Floral &amp; Musk</a></li>
+                <li><a class="dropdown-item" href="shop-all.html?category=Amber%20%26%20Spice">Amber &amp; Spice</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="product-details.html?id=noir-oud">Featured: Noir Oud</a></li>
                 <li><a class="dropdown-item" href="scent-finder.html">Scent Finder</a></li>
@@ -149,7 +150,7 @@
           <p class="text-muted mb-4" id="nn-not-found-msg">The fragrance you requested is no longer in our archive or the URL parameter is invalid.</p>
           <div class="d-flex justify-content-center gap-3 flex-wrap">
             <a href="product-details.html?id=noir-oud" class="nn-btn-primary">View Noir Oud</a>
-            <a href="shop.html" class="nn-btn-outline">Browse All Scents</a>
+            <a href="shop-all.html" class="nn-btn-outline">Browse All Scents</a>
           </div>
         </div>
       </div>
@@ -176,7 +177,7 @@
             <nav aria-label="Breadcrumb" class="mb-2">
               <ol class="breadcrumb small mb-0">
                 <li class="breadcrumb-item"><a href="../index.html">Home</a></li>
-                <li class="breadcrumb-item"><a href="shop.html">Shop</a></li>
+                <li class="breadcrumb-item"><a href="shop-all.html">Shop</a></li>
                 <li class="breadcrumb-item active" id="nn-breadcrumb-title" aria-current="page">Noir Oud</li>
               </ol>
             </nav>
@@ -363,7 +364,7 @@
           <h3 class="nn-footer-heading">Quick Links</h3>
           <ul class="nn-footer-links">
             <li><a href="../index.html">Home</a></li>
-            <li><a href="shop.html">Shop</a></li>
+            <li><a href="shop-all.html">Shop</a></li>
             <li><a href="product-details.html?id=noir-oud">Product Details</a></li>
             <li><a href="scent-finder.html">Scent Finder</a></li>
             <li><a href="shopping-bag.html">Shopping Bag</a></li>
@@ -428,6 +429,7 @@
 
   <!-- Data, Shared State, and Product Details Logic (Roll Number: i263085) -->
   <script src="../js/data_i263085.js"></script>
+  <script src="../js/nn_shared_bridge.js"></script>
   <script src="../js/shared_i263085.js"></script>
   <script src="../js/product-details_i263085.js"></script>
 </body>

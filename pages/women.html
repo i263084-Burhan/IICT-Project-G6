@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../css/style_i263086_women.css">
+  <link rel="stylesheet" href="../css/nn_isolation.css" />
 </head>
-<body>
+<body class="page-women">
 
   <!-- Outer Gold-Framed Luxury Webpage Container -->
   <div class="page-frame">
@@ -22,7 +23,7 @@
       <div class="header-inner">
 
         <!-- Brand Logo & Name -->
-        <a href="#top" class="brand-logo" aria-label="Notes & Noir Home">
+        <a href="../index.html" class="brand-logo" aria-label="Notes & Noir Home">
           <!-- N&N Perfume Bottle Monogram SVG -->
           <svg class="bottle-mark" viewBox="0 0 64 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <!-- Cap -->
@@ -54,10 +55,10 @@
         <!-- Navigation Menu -->
         <nav class="main-nav" aria-label="Primary Navigation">
           <ul class="nav-list">
-            <li><a href="#top">Home</a></li>
+            <li><a href="../index.html">Home</a></li>
             <li><a href="#collection" class="active">Women</a></li>
-            <li><a href="#unisex">Unisex</a></li>
-            <li><a href="#gift-sets">Gift Sets</a></li>
+            <li><a href="unisex.html">Unisex</a></li>
+            <li><a href="gift-scents.html">Gift Sets</a></li>
           </ul>
         </nav>
 
@@ -71,22 +72,22 @@
             <input type="search" name="q" placeholder="Search perfumes" aria-label="Search perfumes">
           </form>
 
-          <a href="#account" class="icon-btn" aria-label="User Profile" title="Account">
+          <a href="checkout.html" class="icon-btn" aria-label="User Profile" title="Account">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="12" cy="8" r="4"/>
               <path d="M4.5 20C5.3 16.4 8.3 14.5 12 14.5C15.7 14.5 18.7 16.4 19.5 20" stroke-linecap="round"/>
             </svg>
           </a>
 
-          <a href="#cart" class="icon-btn" aria-label="Shopping Cart" title="Shopping Cart">
+          <button type="button" class="icon-btn cart-btn" id="cartBtn" aria-label="Shopping Cart" title="Shopping Cart">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <path d="M3 5H5.5L7.6 15.2C7.8 16.1 8.6 16.8 9.5 16.8H17.8C18.7 16.8 19.5 16.2 19.7 15.3L21 8.5H6.3" stroke-linecap="round" stroke-linejoin="round"/>
               <circle cx="9.5" cy="20" r="1.4"/>
               <circle cx="17.5" cy="20" r="1.4"/>
             </svg>
-          </a>
+            <span class="cart-badge" id="cartCount">0</span>
+          </button>
         </div>
-
       </div>
     </header>
 
@@ -96,7 +97,7 @@
       <!-- Hero Section -->
       <section class="hero" aria-label="Women's Fragrances Banner">
         <div class="hero-media">
-          <img src="images/hero-perfume.png" alt="Notes &amp; Noir crystal perfume bottle surrounded by soft pink roses">
+          <img src="../images/hero-perfume.png" alt="Notes &amp; Noir crystal perfume bottle surrounded by soft pink roses">
         </div>
 
         <div class="hero-overlay" aria-hidden="true"></div>
@@ -122,9 +123,9 @@
         <div class="product-grid">
 
           <!-- Product 1: Rose Eternelle -->
-          <article class="product-card">
+          <article class="product-card" data-name="Rose Eternelle" data-type="Floral" data-price="4500">
             <div class="product-image-wrap">
-              <img src="images/rose-eternelle.png" alt="Rose Eternelle perfume bottle by Notes &amp; Noir">
+              <img src="../images/rose-eternelle.png" alt="Rose Eternelle perfume bottle by Notes &amp; Noir">
             </div>
             <div class="product-info">
               <h3 class="product-title">Rose Eternelle</h3>
@@ -141,9 +142,9 @@
           </article>
 
           <!-- Product 2: Velvet Bloom -->
-          <article class="product-card">
+          <article class="product-card" data-name="Velvet Bloom" data-type="Floral Velvet" data-price="5000">
             <div class="product-image-wrap">
-              <img src="images/velvet-bloom.png" alt="Velvet Bloom perfume bottle by Notes &amp; Noir">
+              <img src="../images/velvet-bloom.png" alt="Velvet Bloom perfume bottle by Notes &amp; Noir">
             </div>
             <div class="product-info">
               <h3 class="product-title">Velvet Bloom</h3>
@@ -160,9 +161,9 @@
           </article>
 
           <!-- Product 3: Pink Whisper -->
-          <article class="product-card">
+          <article class="product-card" data-name="Pink Whisper" data-type="Soft Floral" data-price="5000">
             <div class="product-image-wrap">
-              <img src="images/pink-whisper.png" alt="Pink Whisper perfume bottle by Notes &amp; Noir">
+              <img src="../images/pink-whisper.png" alt="Pink Whisper perfume bottle by Notes &amp; Noir">
             </div>
             <div class="product-info">
               <h3 class="product-title">Pink Whisper</h3>
@@ -179,9 +180,9 @@
           </article>
 
           <!-- Product 4: Moonlight -->
-          <article class="product-card">
+          <article class="product-card" data-name="Moonlight" data-type="Nocturnal Musk" data-price="4500">
             <div class="product-image-wrap">
-              <img src="images/moonlight.png" alt="Moonlight black glass perfume bottle by Notes &amp; Noir">
+              <img src="../images/moonlight.png" alt="Moonlight black glass perfume bottle by Notes &amp; Noir">
             </div>
             <div class="product-info">
               <h3 class="product-title">Moonlight</h3>
@@ -273,11 +274,11 @@
         <div class="footer-col">
           <h3>Quick Links</h3>
           <ul class="footer-links">
-            <li><a href="#top">Home</a></li>
-            <li><a href="#about">About Us</a></li>
-            <li><a href="#collection">Collections</a></li>
-            <li><a href="#offers">Offers</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="shop-all.html">Collections</a></li>
+            <li><a href="bestsellers.html">Bestsellers</a></li>
+            <li><a href="contact.html">Contact</a></li>
           </ul>
         </div>
 
@@ -285,10 +286,10 @@
         <div class="footer-col">
           <h3>Customer Support</h3>
           <ul class="footer-links">
-            <li><a href="#faqs">FAQs</a></li>
-            <li><a href="#shipping">Shipping &amp; Returns</a></li>
-            <li><a href="#privacy">Privacy Policy</a></li>
-            <li><a href="#terms">Terms &amp; Conditions</a></li>
+            <li><a href="contact.html#faq">FAQs</a></li>
+            <li><a href="contact.html#shipping">Shipping &amp; Returns</a></li>
+            <li><a href="contact.html">Privacy Policy</a></li>
+            <li><a href="contact.html">Terms &amp; Conditions</a></li>
           </ul>
         </div>
 
@@ -315,7 +316,32 @@
       </div>
     </footer>
 
-  </div>
+    <!-- Shopping Cart Modal -->
+    <div class="cart-modal" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle" hidden>
+      <div class="cart-modal-backdrop" id="cartBackdrop"></div>
+      <div class="cart-modal-panel">
+        <div class="cart-modal-header">
+          <h2 id="cartModalTitle">Your Scent Bag</h2>
+          <button type="button" class="cart-close-btn" id="closeCartBtn" aria-label="Close Cart">&times;</button>
+        </div>
+        <div class="cart-modal-body" id="cartItemsContainer">
+          <p class="cart-empty-text">Your bag is currently empty.</p>
+        </div>
+        <div class="cart-modal-footer">
+          <div class="cart-total-row">
+            <span>Total:</span>
+            <span class="cart-total-amount" id="cartTotalAmount">Rs. 0</span>
+          </div>
+          <button type="button" class="btn-gold cart-clear-btn" id="clearCartBtn">Clear Bag</button>
+        </div>
+      </div>
+    </div>
 
+    <!-- Luxury Toast Notification -->
+    <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+    </div>
+
+  <script src="../js/nn_shared_bridge.js"></script>
+  <script src="../js/unisex_i263086.js"></script>
 </body>
 </html>

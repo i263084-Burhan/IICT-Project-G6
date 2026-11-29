@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Notes & Noir Fragrances — Checkout Controller (i263083)
  * Pure Vanilla JavaScript (ES6+) managing:
  * 1. Dynamic Catalog & Live Header Search Overlay
@@ -183,6 +183,16 @@ function escapeHtml(text) {
    ========================================================================== */
 
 function initializeState() {
+  if (window.NN && typeof window.NN.getCart === 'function') {
+    const bridgeCart = window.NN.getCart();
+    if (Array.isArray(bridgeCart) && bridgeCart.length > 0) {
+      state.cart = bridgeCart;
+      saveCart();
+      const storedWishlist = readJsonStorage(STORAGE_KEYS.WISHLIST, []);
+      state.wishlist = Array.isArray(storedWishlist) ? storedWishlist : [];
+      return;
+    }
+  }
   const storedCart = readJsonStorage(STORAGE_KEYS.CART, null);
 
   if (storedCart === null) {
