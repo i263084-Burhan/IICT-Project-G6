@@ -44,7 +44,7 @@
 
     function updateSelection(family) {
       selectedFamily = family;
-      saveFamily(family);
+      saveFamily(family); if (window.NN) { localStorage.setItem("notesNoir_selectedNote", family.toLowerCase()); }
 
       const cards = grid.querySelectorAll(".nn-sf-card");
       cards.forEach(function (c) {

@@ -124,6 +124,7 @@
     if (shopGrid) {
       const params = new URLSearchParams(window.location.search);
       let activeCategory = params.get("category") || "All";
+      let activeNote = (params.get("note") || params.get("q") || "").trim();
       let activeSort = "featured";
 
       const filterBtns = Array.from(document.querySelectorAll(".nn-filter-pill"));
@@ -135,6 +136,20 @@
         if (activeCategory !== "All") {
           list = list.filter(function (p) {
             return p.category.toLowerCase() === activeCategory.toLowerCase();
+          });
+        }
+        if (activeNote) {
+          const noteLower = activeNote.toLowerCase();
+          list = list.filter(function (p) {
+            const haystack = [
+              p.title,
+              p.category,
+              p.family,
+              p.familyTags,
+              p.shortDescription,
+              p.editorialDescription
+            ].join(" ").toLowerCase();
+            return haystack.includes(noteLower);
           });
         }
 

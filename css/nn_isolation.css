@@ -144,3 +144,123 @@ body.page-gift-scents {
   width: 100%;
   display: block;
 }
+
+/* --------------------------------------------------------------------------
+   Unified Header Dropdown Menu Styles (Works across all pages & templates)
+   -------------------------------------------------------------------------- */
+.main-nav .nav-item-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.main-nav .dropdown-toggle {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.main-nav .dropdown-caret {
+  font-size: 0.65rem;
+  transition: transform 0.25s ease;
+  display: inline-block;
+  opacity: 0.8;
+}
+
+.main-nav .nav-item-dropdown:hover .dropdown-caret,
+.main-nav .nav-item-dropdown:focus-within .dropdown-caret {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.main-nav .dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: #141414;
+  background: linear-gradient(180deg, #181818 0%, #111111 100%);
+  border: 1px solid rgba(216, 180, 128, 0.35);
+  border-radius: 4px;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75), 0 0 1px rgba(216, 180, 128, 0.4);
+  padding: 10px 0;
+  min-width: 220px;
+  z-index: 1000;
+  list-style: none;
+  margin: 0;
+  backdrop-filter: blur(8px);
+}
+
+.main-nav .dropdown-menu.dropdown-menu-wide {
+  min-width: 250px;
+}
+
+.main-nav .nav-item-dropdown:hover .dropdown-menu,
+.main-nav .nav-item-dropdown:focus-within .dropdown-menu {
+  display: block;
+}
+
+.main-nav .dropdown-menu li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.main-nav .dropdown-menu li a {
+  display: block;
+  padding: 8px 18px;
+  color: #ECE5D8;
+  font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+  white-space: nowrap;
+}
+
+.main-nav .dropdown-menu li a:hover,
+.main-nav .dropdown-menu li a:focus {
+  background: rgba(216, 180, 128, 0.12);
+  color: #F3E5AB;
+  padding-left: 22px;
+}
+
+.main-nav .dropdown-divider {
+  height: 1px;
+  margin: 6px 12px;
+  background: rgba(216, 180, 128, 0.18);
+  border: none;
+}
+
+/* --------------------------------------------------------------------------
+   Unified Accessibility, Responsive Media & Bootstrap Dropdown Polish
+   -------------------------------------------------------------------------- */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--nn-gold-dk, #B68D52);
+  outline-offset: 2px;
+}
+
+.nn-navbar .nn-dropdown-menu {
+  background-color: var(--nn-cream, #F7F3EE);
+  border: 1px solid #DFD6CA;
+  box-shadow: 0 10px 26px rgba(20, 20, 20, 0.08);
+}
+
+.nn-navbar .nn-dropdown-menu .dropdown-item {
+  color: var(--nn-charcoal, #141414);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nn-navbar .nn-dropdown-menu .dropdown-item:hover,
+.nn-navbar .nn-dropdown-menu .dropdown-item:focus {
+  background-color: #EAE1D5;
+  color: var(--nn-charcoal, #141414);
+}
+
+.nn-navbar .nn-dropdown-menu .dropdown-item.active {
+  background-color: var(--nn-charcoal, #141414);
+  color: var(--nn-cream, #F7F3EE);
+}
+
+

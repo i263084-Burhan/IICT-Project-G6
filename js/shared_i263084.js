@@ -21,6 +21,9 @@
   }
 
   function getCart() {
+    if (window.NN && typeof window.NN.getCart === 'function') {
+      return window.NN.getCart();
+    }
     try {
       return safeParseJson(window.localStorage.getItem(CART_STORAGE_KEY), []);
     } catch {
@@ -29,6 +32,10 @@
   }
 
   function saveCart(cart) {
+    if (window.NN && typeof window.NN.saveCart === 'function') {
+      window.NN.saveCart(cart);
+      return;
+    }
     try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     } catch {
@@ -37,6 +44,9 @@
   }
 
   function getWishlist() {
+    if (window.NN && typeof window.NN.getWishlist === 'function') {
+      return window.NN.getWishlist();
+    }
     try {
       return safeParseJson(window.localStorage.getItem(WISHLIST_STORAGE_KEY), []);
     } catch {
@@ -45,17 +55,21 @@
   }
 
   function getCartCount(cart = getCart()) {
-    return cart.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    return cart.reduce((sum, item) => sum + (Number(item.quantity || item.qty) || 0), 0);
   }
 
   function getCartSubtotal(cart = getCart()) {
     return cart.reduce(
-      (sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0),
+      (sum, item) => sum + (Number(item.price || item.unitPrice) || 0) * (Number(item.quantity || item.qty) || 0),
       0
     );
   }
 
   function updateShippingBanner(subtotal = getCartSubtotal()) {
+    if (window.NN && typeof window.NN.updateShippingBanner === 'function') {
+      window.NN.updateShippingBanner(subtotal);
+      return;
+    }
     const promoEl = document.querySelector('[data-shipping-promo]');
     if (!promoEl) return;
 
@@ -74,6 +88,10 @@
   }
 
   function updateHeaderCounters() {
+    if (window.NN && typeof window.NN.updateBadges === 'function') {
+      window.NN.updateBadges();
+      return;
+    }
     const cart = getCart();
     const wishlist = getWishlist();
     const totalCartItems = getCartCount(cart);
@@ -92,6 +110,9 @@
 
   function addToCart(product) {
     if (!product || !product.id) return getCart();
+    if (window.NN && typeof window.NN.addToCart === 'function') {
+      return window.NN.addToCart(product);
+    }
 
     const cart = getCart();
     const existing = cart.find((item) => item.id === product.id);

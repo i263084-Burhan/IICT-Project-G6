@@ -58,9 +58,98 @@
 
   function safeWrite(key, value) {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      origSetItem.call(localStorage, key, JSON.stringify(value));
     } catch (_) {}
   }
+
+  /* -----------------------------------------------------------------------
+     2.1 Transparent LocalStorage Interception (Auto-mirrors all teammate writes)
+  ----------------------------------------------------------------------- */
+  const origSetItem = Storage.prototype.setItem;
+  const origRemoveItem = Storage.prototype.removeItem;
+  const origClear = Storage.prototype.clear;
+
+  Storage.prototype.setItem = function (key, val) {
+    origSetItem.apply(this, arguments);
+    if (!isSyncing && (ALL_CART_KEYS.indexOf(key) > -1 || ALL_WISHLIST_KEYS.indexOf(key) > -1)) {
+      isSyncing = true;
+      try {
+        if (ALL_CART_KEYS.indexOf(key) > -1) {
+          let parsed = [];
+          try { parsed = JSON.parse(val); } catch (_) {}
+          if (Array.isArray(parsed)) {
+            const list = parsed.map(normalizeItem).filter(Boolean);
+            ALL_CART_KEYS.forEach(function (k) {
+              if (k !== key) {
+                try { origSetItem.call(localStorage, k, JSON.stringify(list)); } catch (_) {}
+              }
+            });
+            const totalCount = list.reduce(function (sum, item) {
+              return sum + (Number(item.quantity || item.qty) || 1);
+            }, 0);
+            CART_COUNT_KEYS.forEach(function (k) {
+              try { origSetItem.call(localStorage, k, String(totalCount)); } catch (_) {}
+            });
+            updateBadges();
+            broadcastCartUpdates(list);
+          }
+        } else if (ALL_WISHLIST_KEYS.indexOf(key) > -1) {
+          let parsed = [];
+          try { parsed = JSON.parse(val); } catch (_) {}
+          if (Array.isArray(parsed)) {
+            ALL_WISHLIST_KEYS.forEach(function (k) {
+              if (k !== key) {
+                try { origSetItem.call(localStorage, k, JSON.stringify(parsed)); } catch (_) {}
+              }
+            });
+            updateBadges();
+          }
+        }
+      } catch (_) {
+      } finally {
+        isSyncing = false;
+      }
+    }
+  };
+
+  Storage.prototype.removeItem = function (key) {
+    origRemoveItem.apply(this, arguments);
+    if (!isSyncing && (ALL_CART_KEYS.indexOf(key) > -1 || ALL_WISHLIST_KEYS.indexOf(key) > -1)) {
+      isSyncing = true;
+      try {
+        if (ALL_CART_KEYS.indexOf(key) > -1) {
+          ALL_CART_KEYS.forEach(function (k) {
+            if (k !== key) {
+              try { origSetItem.call(localStorage, k, '[]'); } catch (_) {}
+            }
+          });
+          CART_COUNT_KEYS.forEach(function (k) {
+            try { origSetItem.call(localStorage, k, '0'); } catch (_) {}
+          });
+          updateBadges();
+          broadcastCartUpdates([]);
+        } else if (ALL_WISHLIST_KEYS.indexOf(key) > -1) {
+          ALL_WISHLIST_KEYS.forEach(function (k) {
+            if (k !== key) {
+              try { origSetItem.call(localStorage, k, '[]'); } catch (_) {}
+            }
+          });
+          updateBadges();
+        }
+      } catch (_) {
+      } finally {
+        isSyncing = false;
+      }
+    }
+  };
+
+  Storage.prototype.clear = function () {
+    origClear.apply(this, arguments);
+    if (!isSyncing) {
+      updateBadges();
+      broadcastCartUpdates([]);
+    }
+  };
 
   /* -----------------------------------------------------------------------
      3. Item Normalization (Handles USD & PKR cleanly)
@@ -410,24 +499,36 @@
 
   /* -----------------------------------------------------------------------
      10. Global Button Interceptor & Action Wireup
-  ----------------------------------------------------------------------- */
+     ----------------------------------------------------------------------- */
   function wireAllButtons() {
+    let preClickCartSnapshot = '';
+    let preClickWishlistSnapshot = '';
+
+    // Capture cart & wishlist state before page-specific click handlers run
+    document.addEventListener('click', function () {
+      preClickCartSnapshot = JSON.stringify(getCart());
+      preClickWishlistSnapshot = JSON.stringify(getWishlist());
+    }, true);
+
     document.addEventListener('click', function (e) {
-      // 1. Add to Cart Clicks
-      const addBtn = e.target.closest('.card-btn, .btn-add-cart, .nn-add-cart-btn, [data-add-to-cart], #modal-add-to-cart-btn, #genAddBagBtn');
+      // 1. Add to Cart Clicks (only act if page-specific handler did not already add)
+      const addBtn = e.target.closest('.card-btn, .btn-add-cart, .nn-add-cart-btn, .nn-na-add-btn, [data-add-to-cart], #modal-add-to-cart-btn, #genAddBagBtn, .nn-btn-add, .add-to-cart-btn, .btn-primary[data-id]');
       if (addBtn) {
-        const card = addBtn.closest('.product-card, .mens-card, .catalog-card, .nn-product-card, .bestseller-card, .na-card, article');
-        let id = addBtn.getAttribute('data-id') || (card && card.getAttribute('data-id'));
+        if (addBtn.dataset.nnManaged === 'true' || JSON.stringify(getCart()) !== preClickCartSnapshot) {
+          return;
+        }
+        const card = addBtn.closest('.product-card, .mens-card, .catalog-card, .nn-product-card, .nn-na-card, .bestseller-card, .na-card, .card, article');
+        let id = addBtn.getAttribute('data-id') || (card && (card.getAttribute('data-id') || card.getAttribute('data-product-id')));
         let name = addBtn.getAttribute('data-product') || addBtn.getAttribute('data-name') || (card && card.getAttribute('data-name'));
         let price = addBtn.getAttribute('data-price') || (card && card.getAttribute('data-price'));
         let image = addBtn.getAttribute('data-image') || '';
 
         if (!name && card) {
-          const t = card.querySelector('.product-title, .mens-card-title, .card-title, h2, h3');
+          const t = card.querySelector('.product-title, .mens-card-title, .card-title, .nn-product-title, .nn-na-title, .bestseller-title, .na-title, h2, h3, h4');
           if (t) name = t.textContent.trim();
         }
         if (!price && card) {
-          const pEl = card.querySelector('.product-price, .price, .mens-card-price');
+          const pEl = card.querySelector('.product-price, .price, .mens-card-price, .nn-product-price, .nn-na-price, .bestseller-price, .na-price');
           if (pEl) {
             const m = pEl.textContent.replace(/,/g, '').match(/\d+(\.\d+)?/);
             if (m) price = m[0];
@@ -457,10 +558,41 @@
         return;
       }
 
-      // 2. Remove item click in unisex cart modal
-      const removeBtn = e.target.closest('[data-nn-remove-id], .cart-remove-btn');
+      // 1.1 Wishlist Toggle Clicks (only act if page-specific handler did not already toggle)
+      const wlBtn = e.target.closest('.wishlist-btn, .btn-wishlist, [data-wishlist-toggle], .card-wishlist');
+      if (wlBtn) {
+        if (JSON.stringify(getWishlist()) !== preClickWishlistSnapshot) {
+          return;
+        }
+        e.preventDefault();
+        const card = wlBtn.closest('.product-card, .mens-card, .catalog-card, .nn-product-card, .bestseller-card, .na-card, .card, article');
+        let id = wlBtn.getAttribute('data-id') || (card && card.getAttribute('data-id'));
+        let name = wlBtn.getAttribute('data-product') || wlBtn.getAttribute('data-name') || (card && card.getAttribute('data-name'));
+        let price = wlBtn.getAttribute('data-price') || (card && card.getAttribute('data-price'));
+        let image = wlBtn.getAttribute('data-image') || '';
+
+        if (!name && card) {
+          const t = card.querySelector('.product-title, .mens-card-title, .card-title, .nn-product-title, .bestseller-title, .na-title, h2, h3, h4');
+          if (t) name = t.textContent.trim();
+        }
+
+        if (name || id) {
+          toggleWishlist({
+            id: id || (name ? name.toLowerCase().replace(/[^a-z0-9]/g, '-') : 'fragrance-' + Date.now()),
+            name: name || 'Artisan Fragrance',
+            price: price || 45,
+            image: image
+          });
+          wlBtn.classList.toggle('active');
+        }
+        return;
+      }
+
+      // 2. Remove item click in unisex cart modal & bag
+      const removeBtn = e.target.closest('[data-nn-remove-id], .cart-remove-btn, .bag-item-remove');
       if (removeBtn) {
-        const remId = removeBtn.getAttribute('data-nn-remove-id');
+        if (removeBtn.hasAttribute('data-remove-index')) return;
+        const remId = removeBtn.getAttribute('data-nn-remove-id') || removeBtn.getAttribute('data-id');
         if (remId) {
           removeFromCart(remId);
         }
@@ -475,10 +607,11 @@
       }
 
       // 4. Cart Open Buttons
-      const cartOpenBtn = e.target.closest('#headerCartBtn, #discCartBtn, #cartBtn, [data-bs-target="#nn-cart-offcanvas"]');
+      const cartOpenBtn = e.target.closest('#headerCartBtn, #discCartBtn, #cartBtn, [data-bs-target="#nn-cart-offcanvas"], .cart-toggle-btn');
       if (cartOpenBtn) {
         // If on i263087 page, open drawer
         if (global.NotesAndNoir && typeof global.NotesAndNoir.openCartDrawer === 'function') {
+          e.preventDefault();
           global.NotesAndNoir.openCartDrawer();
         }
       }

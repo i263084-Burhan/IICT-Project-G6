@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Notes & Noir Fragrances — Shop by Fragrance Notes (notes_i263070.js)
  * Renders the 9 fragrance note cards dynamically from a JavaScript data array,
  * supports keyboard & click selection, and persists the active note in localStorage.
@@ -247,11 +247,12 @@
   }
 
   function syncShopLinks() {
-    const shopLinks = document.querySelectorAll('a[href^="shop-all.html"]');
+    const shopLinks = document.querySelectorAll('a[href^="shop-all.html"], a[href^="shop.html"]');
     shopLinks.forEach((link) => {
+      const baseHref = link.getAttribute('href').split('?')[0];
       link.setAttribute(
         'href',
-        selectedNoteId ? `shop-all.html?note=${encodeURIComponent(selectedNoteId)}` : 'shop-all.html'
+        selectedNoteId ? `${baseHref}?note=${encodeURIComponent(selectedNoteId)}` : baseHref
       );
     });
   }

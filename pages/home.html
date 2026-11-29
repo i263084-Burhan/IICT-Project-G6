@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -61,13 +61,55 @@
         <nav class="main-nav" aria-label="Primary Navigation">
           <ul class="nav-list">
             <li><a href="../index.html" class="nav-link active" aria-current="page">Home</a></li>
-            <li><a href="shop-all.html" class="nav-link">Shop All</a></li>
-            <li><a href="mens.html" class="nav-link">Men</a></li>
-            <li><a href="women.html" class="nav-link">Women</a></li>
-            <li><a href="unisex.html" class="nav-link">Unisex</a></li>
-            <li><a href="shop-all.html?category=kids" class="nav-link">Kids</a></li>
-            <li><a href="gift-scents.html" class="nav-link">Gift Sets</a></li>
-            <li><a href="discover.html" class="nav-link">Discover</a></li>
+            
+            <!-- Shop Dropdown: Includes all shop and collection pages -->
+            <li class="nav-item-dropdown">
+              <a href="shop-all.html" class="nav-link dropdown-toggle" id="shopNavDropdown" aria-haspopup="true" aria-expanded="false">
+                Shop <span class="dropdown-caret">&#9662;</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-wide" aria-labelledby="shopNavDropdown">
+                <li><a href="shop-all.html">All Fragrances</a></li>
+                <li><a href="shop.html">Shop Catalog</a></li>
+                <li><a href="bestsellers.html">Bestsellers</a></li>
+                <li><a href="new-arrivals.html">New Arrivals</a></li>
+                <li><a href="product-details.html">Product Details</a></li>
+                <li class="dropdown-divider"></li>
+                <li><a href="mens.html">Men's Collection</a></li>
+                <li><a href="women.html">Women's Collection</a></li>
+                <li><a href="unisex.html">Unisex Fragrances</a></li>
+                <li><a href="shop-all.html?category=kids">Kids Collection</a></li>
+                <li><a href="gift-scents.html">Gift Sets &amp; Quiz</a></li>
+              </ul>
+            </li>
+
+            <!-- Fragrance Notes & Scent Discovery -->
+            <li class="nav-item-dropdown">
+              <a href="shop-by-notes.html" class="nav-link dropdown-toggle" id="discoverNavDropdown" aria-haspopup="true" aria-expanded="false">
+                Explore <span class="dropdown-caret">&#9662;</span>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="discoverNavDropdown">
+                <li><a href="shop-by-notes.html">Shop by Fragrance Notes</a></li>
+                <li><a href="scent-finder.html">Find Your Signature Scent</a></li>
+                <li><a href="discover.html">Scent Discovery Feed</a></li>
+                <li><a href="gift-scents.html">Gift Scents Experience</a></li>
+              </ul>
+            </li>
+
+            <!-- Bag & Checkout -->
+            <li class="nav-item-dropdown">
+              <a href="shopping-bag.html" class="nav-link dropdown-toggle" id="bagNavDropdown" aria-haspopup="true" aria-expanded="false">
+                Bag <span class="dropdown-caret">&#9662;</span>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="bagNavDropdown">
+                <li><a href="shopping-bag.html">Shopping Bag</a></li>
+                <li><a href="checkout.html">Checkout</a></li>
+              </ul>
+            </li>
+
+            <!-- Brand Story & Support -->
+            <li><a href="about.html" class="nav-link">About</a></li>
+            <li><a href="blog.html" class="nav-link">Blog</a></li>
+            <li><a href="contact.html" class="nav-link">Contact</a></li>
           </ul>
         </nav>
 

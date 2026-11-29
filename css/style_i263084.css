@@ -224,3 +224,211 @@ button:focus-visible {
     padding-left: calc(var(--bs-gutter-x) * 0.5);
   }
 }
+
+/* ==========================================================================
+   Interactive Overlays & Quick-View Modal (Roll Number: i263084)
+   Preserves visual luxury styling, charcoal/gold aesthetic & accessible focus
+   ========================================================================== */
+.nn-card-clickable {
+  cursor: pointer;
+  transition: transform var(--nn-transition);
+}
+.nn-card-clickable:hover {
+  transform: translateY(-3px);
+}
+.nn-card-clickable:focus-visible {
+  outline: 2px solid var(--nn-charcoal, #141414);
+  outline-offset: 3px;
+}
+
+/* Search Overlay */
+.nn-search-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: 1050;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 80px 20px 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.nn-search-modal-backdrop.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nn-search-modal-dialog {
+  background: #F7F3EE;
+  border: 1px solid #D8B480;
+  border-radius: 6px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  animation: nnModalSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes nnModalSlideDown {
+  from { transform: translateY(-24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.nn-search-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(216, 180, 128, 0.35);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nn-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1.05rem;
+  color: #141414;
+  outline: none;
+}
+.nn-search-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #6E645A;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.nn-search-results {
+  padding: 16px 20px;
+  overflow-y: auto;
+  max-height: 55vh;
+}
+.nn-search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  text-decoration: none;
+  color: #141414;
+  transition: background 0.2s ease;
+}
+.nn-search-result-item:hover,
+.nn-search-result-item:focus {
+  background: rgba(216, 180, 128, 0.16);
+  color: #141414;
+}
+.nn-search-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #EFE6DC;
+}
+.nn-search-empty {
+  text-align: center;
+  padding: 30px 15px;
+  color: #6E645A;
+}
+
+/* Quick-View Modal */
+.nn-quickview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.75);
+  backdrop-filter: blur(5px);
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.nn-quickview-backdrop.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nn-quickview-dialog {
+  background: #F7F3EE;
+  border: 1px solid #D8B480;
+  border-radius: 6px;
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  animation: nnModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes nnModalPop {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.nn-quickview-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #141414;
+  cursor: pointer;
+  z-index: 2;
+}
+.nn-quickview-body {
+  padding: 30px;
+}
+.nn-size-btn {
+  border: 1px solid #141414;
+  background: transparent;
+  color: #141414;
+  padding: 6px 14px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+}
+.nn-size-btn.active,
+.nn-size-btn:hover {
+  background: #141414;
+  color: #F7F3EE;
+}
+.nn-wishlist-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(20, 20, 20, 0.35);
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: #141414;
+  transition: all 0.2s ease;
+}
+.nn-wishlist-toggle-btn.is-active {
+  background: #C96B84;
+  border-color: #C96B84;
+  color: #FFFFFF;
+}
+
+/* Signature Scent & Alert Modal / Form */
+.nn-form-error {
+  color: #A32D2D;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  display: block;
+}
+.nn-form-success {
+  color: #2F6F44;
+  font-size: 0.9rem;
+  margin-top: 8px;
+}
+
